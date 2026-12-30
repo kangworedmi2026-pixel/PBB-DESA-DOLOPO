@@ -1213,6 +1213,36 @@
     </div>
   </div>
 
+  <!-- Modal Input Cepat No HP Penerima -->
+  <div id="modal-quick-hp" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <form id="form-quick-hp" class="bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden card-enter">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div class="min-w-0">
+          <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="phone-call" class="w-4 h-4 text-blue-600"></i>
+            Input No HP Penerima
+          </h3>
+          <p id="quick-hp-subtitle" class="text-[11px] text-slate-500 truncate mt-0.5">-</p>
+        </div>
+        <button type="button" data-close-modal="modal-quick-hp" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor HP / WhatsApp</label>
+          <input id="quick-hp-input" type="tel" inputmode="tel" placeholder="0812xxxxxxxx"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <p class="text-[10px] text-slate-500 mt-1">Otomatis diterapkan ke semua SPPT dengan nama penerima yang sama.</p>
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" data-close-modal="modal-quick-hp" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">Batal</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer">Simpan No HP</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
   <div id="ptr-indicator" class="px-3.5 py-1.5 rounded-full bg-emerald-700 text-white text-xs font-bold shadow-lg flex items-center gap-1.5 pointer-events-none">
     <span id="ptr-text">Tarik untuk refresh...</span>
   </div>
@@ -2270,7 +2300,9 @@ function fmtDate(v) {
                       ${hasOverdue ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">TELAT</span>' : ''}
                       ${maxWa > 0 ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 text-blue-700">WA ${maxWa}x</span>` : ''}
                     </div>
-                    <div class="text-[11px] text-slate-500 mt-0.5 truncate">${g.hp ? escapeHtml(g.hp) : 'No HP kosong'}${g.catatan ? ` • ${escapeHtml(g.catatan)}` : ''}</div>
+                    <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500 mt-0.5">
+                      <span class="truncate">${g.hp ? escapeHtml(g.hp) : 'No HP kosong'}${g.catatan ? ` • ${escapeHtml(g.catatan)}` : ''}</span>
+                    </div>
                   </div>
                 </div>
 
@@ -2282,6 +2314,10 @@ function fmtDate(v) {
                     </div>
                   </div>
                   <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" data-action="edit-group-hp" data-group="${escapeHtml(g.label)}" class="touch-btn inline-flex items-center justify-center gap-1 px-2.5 h-10 sm:h-9 rounded-xl ${g.hp ? 'bg-slate-100 hover:bg-slate-200 text-slate-700' : 'bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200'} text-[11px] font-bold cursor-pointer whitespace-nowrap" title="${g.hp ? 'Ubah No HP Penerima' : 'Tambah No HP Penerima'}">
+                      <i data-lucide="${g.hp ? 'pencil' : 'phone-call'}" class="w-3.5 h-3.5"></i>
+                      <span>${g.hp ? 'HP' : '+ HP'}</span>
+                    </button>
                     ${g.hp ? `
                       <a href="tel:${escapeHtml(String(g.hp).replace(/[^0-9+]/g, ''))}" class="touch-btn w-10 h-10 sm:w-9 sm:h-9 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 flex items-center justify-center" title="Telepon ${escapeHtml(g.hp)}">
                         <i data-lucide="phone" class="w-4 h-4"></i>
@@ -2311,77 +2347,64 @@ function fmtDate(v) {
                       ${wp.nops.map(n => {
                         const checked = state.selectedNops.has(n.nop);
                         const menuOpen = state.openMenuNop === n.nop;
+                        const actionBar = menuOpen ? `
+                          <div class="sppt-more-menu mt-2 pt-2 border-t border-slate-100 flex flex-wrap gap-1.5">
+                            ${n.status !== 'LUNAS' ? `
+                              <button type="button" data-action="quick-lunas" data-nop="${escapeHtml(n.nop)}" class="touch-btn inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"><i data-lucide="check" class="w-3.5 h-3.5"></i> Lunas</button>
+                              <button type="button" data-action="pay-one" data-nop="${escapeHtml(n.nop)}" class="touch-btn inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold cursor-pointer"><i data-lucide="banknote" class="w-3.5 h-3.5"></i> Cicilan</button>` : `
+                              <button type="button" data-action="wa-receipt" data-nop="${escapeHtml(n.nop)}" class="touch-btn inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold cursor-pointer"><i data-lucide="send" class="w-3.5 h-3.5"></i> Bukti WA</button>`}
+                            <button type="button" data-action="receipt" data-nop="${escapeHtml(n.nop)}" class="touch-btn inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer"><i data-lucide="printer" class="w-3.5 h-3.5"></i> Struk</button>
+                            <button type="button" data-action="open-peta-nop" data-nop="${escapeHtml(n.nop)}" class="touch-btn inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold cursor-pointer"><i data-lucide="map" class="w-3.5 h-3.5"></i> Peta</button>
+                            <button type="button" data-action="open-pospem" data-nop="${escapeHtml(n.nop)}" class="touch-btn inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold cursor-pointer"><i data-lucide="external-link" class="w-3.5 h-3.5"></i> POSPEM</button>
+                            ${admin && n.dibayar > 0 && !n.setorBank ? `
+                              <button type="button" data-action="setor-one" data-nop="${escapeHtml(n.nop)}" class="touch-btn inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-semibold cursor-pointer"><i data-lucide="building-2" class="w-3.5 h-3.5"></i> Setor</button>` : ''}
+                            <button type="button" data-action="edit-nop" data-nop="${escapeHtml(n.nop)}" class="touch-btn inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer"><i data-lucide="pencil" class="w-3.5 h-3.5"></i> Edit</button>
+                            ${admin && n.dibayar > 0 ? `
+                              <button type="button" data-action="cancel-pay" data-nop="${escapeHtml(n.nop)}" class="touch-btn inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold cursor-pointer"><i data-lucide="undo-2" class="w-3.5 h-3.5"></i> Batal</button>` : ''}
+                          </div>` : '';
+
                         if (state.compactMode) {
                           return `
-                            <div class="relative bg-white rounded-xl border ${checked ? 'border-emerald-500 ring-1 ring-emerald-500' : 'border-slate-200'} compact-sppt-row flex items-center justify-between gap-2">
-                              <div class="flex items-center gap-2 min-w-0 flex-1">
-                                <input type="checkbox" data-check-nop="${escapeHtml(n.nop)}" ${checked ? 'checked' : ''} class="w-4 h-4 accent-emerald-600 cursor-pointer shrink-0" />
-                                <div class="min-w-0">
-                                  <div class="font-mono text-[11px] font-bold text-slate-800 truncate">...${escapeHtml(n.nop.slice(-7))}</div>
-                                  <div class="text-[11px] font-semibold ${n.status === 'LUNAS' ? 'text-emerald-700' : 'text-slate-600'} tabular-nums">${formatRupiah(n.tagihan)}</div>
+                            <div class="bg-white rounded-xl border ${checked ? 'border-emerald-500 ring-1 ring-emerald-500' : (menuOpen ? 'border-emerald-400 shadow-sm' : 'border-slate-200')} compact-sppt-row transition">
+                              <div class="flex items-center justify-between gap-2 cursor-pointer" data-action="toggle-more" data-nop="${escapeHtml(n.nop)}">
+                                <div class="flex items-center gap-2 min-w-0 flex-1">
+                                  <input type="checkbox" data-check-nop="${escapeHtml(n.nop)}" ${checked ? 'checked' : ''} class="w-4 h-4 accent-emerald-600 cursor-pointer shrink-0" />
+                                  <span class="font-mono text-[11px] font-bold text-slate-800 truncate">...${escapeHtml(n.nop.slice(-7))}</span>
+                                  ${getStatusBadge(n.status)}
+                                </div>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                  <span class="text-[11px] font-bold ${n.status === 'LUNAS' ? 'text-emerald-700' : 'text-slate-800'} tabular-nums">${formatRupiah(n.tagihan)}</span>
+                                  <i data-lucide="${menuOpen ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4 text-slate-400"></i>
                                 </div>
                               </div>
-                              <div class="flex items-center gap-1 shrink-0">
-                                ${n.status !== 'LUNAS' ? `
-                                  <button type="button" data-action="quick-lunas" data-nop="${escapeHtml(n.nop)}" class="touch-btn px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">Lunas</button>` : `
-                                  <button type="button" data-action="wa-receipt" data-nop="${escapeHtml(n.nop)}" class="touch-btn px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold cursor-pointer">Bukti WA</button>`}
-                                <button type="button" data-action="toggle-more" data-nop="${escapeHtml(n.nop)}" class="touch-btn w-9 h-9 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center cursor-pointer" title="Menu Lainnya">
-                                  <i data-lucide="more-vertical" class="w-4 h-4"></i>
-                                </button>
-                              </div>
-                              ${menuOpen ? `
-                                <div class="sppt-more-menu absolute right-2 top-full mt-1 z-30 w-44 rounded-xl bg-white border border-slate-200 shadow-xl py-1 text-xs font-semibold">
-                                  ${n.status !== 'LUNAS' ? `<button type="button" data-action="pay-one" data-nop="${escapeHtml(n.nop)}" class="w-full text-left px-3 py-2.5 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"><i data-lucide="banknote" class="w-3.5 h-3.5 text-emerald-600"></i> Input Cicilan / Metode</button>` : ''}
-                                  <button type="button" data-action="receipt" data-nop="${escapeHtml(n.nop)}" class="w-full text-left px-3 py-2.5 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"><i data-lucide="printer" class="w-3.5 h-3.5 text-slate-600"></i> Lihat Struk</button>
-                                  ${admin && n.dibayar > 0 && !n.setorBank ? `<button type="button" data-action="setor-one" data-nop="${escapeHtml(n.nop)}" class="w-full text-left px-3 py-2.5 hover:bg-amber-50 flex items-center gap-2 text-amber-700 cursor-pointer"><i data-lucide="building-2" class="w-3.5 h-3.5"></i> Setor Bank</button>` : ''}
-                                  <button type="button" data-action="open-peta-nop" data-nop="${escapeHtml(n.nop)}" class="w-full text-left px-3 py-2.5 hover:bg-slate-50 flex items-center gap-2 text-emerald-700 cursor-pointer"><i data-lucide="map" class="w-3.5 h-3.5"></i> Peta Objek Pajak</button>
-                                  <button type="button" data-action="open-pospem" data-nop="${escapeHtml(n.nop)}" class="w-full text-left px-3 py-2.5 hover:bg-blue-50 flex items-center gap-2 text-blue-700 cursor-pointer"><i data-lucide="external-link" class="w-3.5 h-3.5"></i> Cek POSPEM (Salin NOP)</button>
-                                  <button type="button" data-action="edit-nop" data-nop="${escapeHtml(n.nop)}" class="w-full text-left px-3 py-2.5 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"><i data-lucide="pencil" class="w-3.5 h-3.5 text-slate-600"></i> Edit Data</button>
-                                  ${admin && n.dibayar > 0 ? `<button type="button" data-action="cancel-pay" data-nop="${escapeHtml(n.nop)}" class="w-full text-left px-3 py-2.5 hover:bg-rose-50 flex items-center gap-2 text-rose-600 cursor-pointer"><i data-lucide="undo-2" class="w-3.5 h-3.5"></i> Batal Bayar</button>` : ''}
-                                </div>` : ''}
+                              ${actionBar}
                             </div>`;
                         }
                         return `
-                          <div class="relative bg-white rounded-xl border ${checked ? 'border-emerald-500 ring-1 ring-emerald-500' : 'border-slate-200'} p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                            <div class="flex items-start gap-2.5 min-w-0">
-                              <input type="checkbox" data-check-nop="${escapeHtml(n.nop)}" ${checked ? 'checked' : ''} class="mt-0.5 w-4 h-4 accent-emerald-600 cursor-pointer shrink-0" />
-                              <div class="min-w-0">
-                                <div class="flex flex-wrap items-center gap-1.5">
-                                  <span class="font-mono text-xs font-semibold text-slate-800">${escapeHtml(n.nop)}</span>
-                                  ${getStatusBadge(n.status)}
+                          <div class="bg-white rounded-xl border ${checked ? 'border-emerald-500 ring-1 ring-emerald-500' : (menuOpen ? 'border-emerald-400 shadow-sm' : 'border-slate-200')} p-3 transition">
+                            <div class="flex items-start justify-between gap-2.5 cursor-pointer" data-action="toggle-more" data-nop="${escapeHtml(n.nop)}">
+                              <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                                <input type="checkbox" data-check-nop="${escapeHtml(n.nop)}" ${checked ? 'checked' : ''} class="mt-0.5 w-4 h-4 accent-emerald-600 cursor-pointer shrink-0" />
+                                <div class="min-w-0">
+                                  <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="font-mono text-xs font-semibold text-slate-800">${escapeHtml(n.nop)}</span>
+                                    ${getStatusBadge(n.status)}
+                                  </div>
+                                  <div class="flex flex-wrap gap-x-2.5 gap-y-0.5 text-[11px] text-slate-600 mt-1 tabular-nums">
+                                    <span>Tagihan: <strong class="text-slate-900">${formatRupiah(n.tagihan)}</strong></span>
+                                    <span>Dibayar: <strong class="${n.dibayar > 0 ? 'text-emerald-700' : ''}">${formatRupiah(n.dibayar)}</strong></span>
+                                    ${n.isOverdue ? `<span class="text-rose-600 font-semibold">• Telat ${n.overdueMonths} bln (+${formatRupiah(n.denda)})</span>` : ''}
+                                    ${n.setorBank ? `<span class="text-blue-600 font-semibold">• Setor ${escapeHtml(n.setorBank)}</span>` : ''}
+                                    ${n.tanggal && n.tanggal !== '-' ? `<span>• ${escapeHtml(n.tanggal)} (${escapeHtml(n.pembayar)})</span>` : ''}
+                                  </div>
+                                  ${n.keterangan ? `<div class="text-[11px] text-amber-700 font-medium mt-1">Ket: ${escapeHtml(n.keterangan)}</div>` : ''}
                                 </div>
-                                <div class="flex flex-wrap gap-x-2.5 gap-y-0.5 text-[11px] text-slate-600 mt-1 tabular-nums">
-                                  <span>Tagihan: <strong class="text-slate-900">${formatRupiah(n.tagihan)}</strong></span>
-                                  <span>Dibayar: <strong class="${n.dibayar > 0 ? 'text-emerald-700' : ''}">${formatRupiah(n.dibayar)}</strong></span>
-                                  ${n.isOverdue ? `<span class="text-rose-600 font-semibold">• Telat ${n.overdueMonths} bln (+${formatRupiah(n.denda)})</span>` : ''}
-                                  ${n.setorBank ? `<span class="text-blue-600 font-semibold">• Setor ${escapeHtml(n.setorBank)}</span>` : ''}
-                                  ${n.tanggal && n.tanggal !== '-' ? `<span>• ${escapeHtml(n.tanggal)} (${escapeHtml(n.pembayar)})</span>` : ''}
-                                </div>
-                                ${n.keterangan ? `<div class="text-[11px] text-amber-700 font-medium mt-1">Ket: ${escapeHtml(n.keterangan)}</div>` : ''}
+                              </div>
+                              <div class="pt-0.5 shrink-0 text-slate-400">
+                                <i data-lucide="${menuOpen ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4"></i>
                               </div>
                             </div>
-                            <div class="flex items-center gap-1.5 pl-6 sm:pl-0 shrink-0">
-                              ${n.status !== 'LUNAS' ? `
-                                <button type="button" data-action="quick-lunas" data-nop="${escapeHtml(n.nop)}" title="Bayar Pas Lunas 1x Klik (Tunai)" class="touch-btn flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">
-                                  <i data-lucide="check" class="w-4 h-4"></i> Lunas
-                                </button>` : `
-                                <button type="button" data-action="wa-receipt" data-nop="${escapeHtml(n.nop)}" title="Kirim Bukti Bayar ke WA" class="touch-btn flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold cursor-pointer">
-                                  <i data-lucide="send" class="w-3.5 h-3.5"></i> Bukti WA
-                                </button>`}
-                              <button type="button" data-action="toggle-more" data-nop="${escapeHtml(n.nop)}" class="touch-btn w-11 h-11 sm:w-9 sm:h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center cursor-pointer" title="Aksi Lainnya">
-                                <i data-lucide="more-vertical" class="w-4 h-4"></i>
-                              </button>
-                            </div>
-                            ${menuOpen ? `
-                              <div class="sppt-more-menu absolute right-3 top-full -mt-1 z-30 w-48 rounded-xl bg-white border border-slate-200 shadow-xl py-1 text-xs font-semibold">
-                                ${n.status !== 'LUNAS' ? `<button type="button" data-action="pay-one" data-nop="${escapeHtml(n.nop)}" class="w-full text-left px-3 py-2.5 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"><i data-lucide="banknote" class="w-4 h-4 text-emerald-600"></i> Input Cicilan / Metode</button>` : ''}
-                                <button type="button" data-action="receipt" data-nop="${escapeHtml(n.nop)}" class="w-full text-left px-3 py-2.5 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"><i data-lucide="printer" class="w-4 h-4 text-slate-600"></i> Lihat / Cetak Struk</button>
-                                ${admin && n.dibayar > 0 && !n.setorBank ? `<button type="button" data-action="setor-one" data-nop="${escapeHtml(n.nop)}" class="w-full text-left px-3 py-2.5 hover:bg-amber-50 flex items-center gap-2 text-amber-700 cursor-pointer"><i data-lucide="building-2" class="w-4 h-4"></i> Setor Bank</button>` : ''}
-                                <button type="button" data-action="open-peta-nop" data-nop="${escapeHtml(n.nop)}" class="w-full text-left px-3 py-2.5 hover:bg-slate-50 flex items-center gap-2 text-emerald-700 cursor-pointer"><i data-lucide="map" class="w-4 h-4"></i> Peta Objek Pajak</button>
-                                <button type="button" data-action="open-pospem" data-nop="${escapeHtml(n.nop)}" class="w-full text-left px-3 py-2.5 hover:bg-blue-50 flex items-center gap-2 text-blue-700 cursor-pointer"><i data-lucide="external-link" class="w-4 h-4"></i> Cek POSPEM (Salin NOP)</button>
-                                <button type="button" data-action="edit-nop" data-nop="${escapeHtml(n.nop)}" class="w-full text-left px-3 py-2.5 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"><i data-lucide="pencil" class="w-4 h-4 text-slate-600"></i> Edit Data</button>
-                                ${admin && n.dibayar > 0 ? `<button type="button" data-action="cancel-pay" data-nop="${escapeHtml(n.nop)}" class="w-full text-left px-3 py-2.5 hover:bg-rose-50 flex items-center gap-2 text-rose-600 cursor-pointer"><i data-lucide="undo-2" class="w-4 h-4"></i> Batal Bayar</button>` : ''}
-                              </div>` : ''}
+                            ${actionBar}
                           </div>`;
                       }).join('')}
                     </div>`).join('')}
@@ -3214,6 +3237,18 @@ function fmtDate(v) {
         openModal('modal-print-rekap');
       }
 
+      let quickHpTargetGroup = null;
+      function openQuickHpModal(groupLabel) {
+        const g = buildGroupedData().find(x => x.label === groupLabel);
+        if (!g) return;
+        quickHpTargetGroup = g;
+        document.getElementById('quick-hp-subtitle').textContent = `${g.nama} (RT ${g.rt})`;
+        const inp = document.getElementById('quick-hp-input');
+        inp.value = g.hp || '';
+        openModal('modal-quick-hp');
+        setTimeout(() => inp.focus(), 120);
+      }
+
       // Bind Events
       function bindEvents() {
         // Peta Blok Dolopo (001–030) controls
@@ -3468,7 +3503,10 @@ function fmtDate(v) {
             const allSel = nops.every(n => state.selectedNops.has(n));
             nops.forEach(n => allSel ? state.selectedNops.delete(n) : state.selectedNops.add(n));
             renderTagihan();
+          } else if (a === 'edit-group-hp') {
+            openQuickHpModal(act.dataset.group);
           } else if (a === 'toggle-more') {
+            if (e.target.closest('input[type="checkbox"]')) return;
             state.openMenuNop = state.openMenuNop === act.dataset.nop ? null : act.dataset.nop;
             renderTagihan();
           } else if (a === 'wa-receipt') {
@@ -3605,6 +3643,39 @@ function fmtDate(v) {
             };
           }), `PBB_${state.db.currentYear.replace(/\s+/g, '_')}.xlsx`);
         };
+        document.getElementById('form-quick-hp').addEventListener('submit', e => {
+          e.preventDefault();
+          if (!quickHpTargetGroup) return;
+          const newHp = document.getElementById('quick-hp-input').value.trim();
+          const targetName = String(quickHpTargetGroup.nama || '').trim().toUpperCase();
+          let updated = 0;
+          state.db.masterData.forEach(m => {
+            if (String(m.penerima || '').trim().toUpperCase() === targetName) {
+              m.hp = newHp;
+              updated++;
+            }
+          });
+          if (updated === 0) {
+            const firstNop = Object.values(quickHpTargetGroup.wps).flatMap(w => w.nops)[0];
+            if (firstNop) {
+              state.db.masterData.push({
+                no: state.db.masterData.length + 1,
+                nop: firstNop.nop,
+                wp: firstNop.wp || '',
+                penerima: targetName,
+                rt: String(quickHpTargetGroup.rt || ''),
+                catatan: '',
+                total: firstNop.tagihan || 0,
+                hp: newHp
+              });
+              updated = 1;
+            }
+          }
+          saveDatabase(true);
+          closeModal('modal-quick-hp');
+          renderAll();
+          showToast(`No HP disimpan (${updated} data diperbarui)!`);
+        });
         document.getElementById('btn-print-rekap').addEventListener('click', () => openPrintRekapModal(null));
         document.getElementById('print-rekap-filter').addEventListener('change', renderPrintRekap);
         document.getElementById('btn-do-print-rekap').addEventListener('click', () => window.print());
