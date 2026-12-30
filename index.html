@@ -104,6 +104,39 @@
     .dark .sppt-more-menu { background-color: #1e293b !important; border-color: #334155 !important; }
     .dark #cash-strip { background-color: #064e3b !important; border-color: #065f46 !important; color: #d1fae5 !important; }
     .dark #recent-paid-strip { background-color: #1e293b !important; border-color: #334155 !important; }
+
+    /* === PRINT OUT REKAP PER NAMA PENERIMA === */
+    .print-card { break-inside: avoid; page-break-inside: avoid; }
+    @media print {
+      body * { visibility: hidden !important; }
+      #modal-print-rekap, #modal-print-rekap * { visibility: visible !important; }
+      #modal-print-rekap {
+        position: static !important;
+        inset: auto !important;
+        background: #fff !important;
+        padding: 0 !important;
+        display: block !important;
+      }
+      #modal-print-rekap > div {
+        max-width: 100% !important;
+        height: auto !important;
+        max-height: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        overflow: visible !important;
+      }
+      .no-print { display: none !important; }
+      #print-rekap-body {
+        overflow: visible !important;
+        padding: 0 !important;
+        background: #fff !important;
+      }
+      .print-card {
+        border: 1px solid #334155 !important;
+        box-shadow: none !important;
+        margin-bottom: 12px !important;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col overflow-x-hidden">
@@ -306,6 +339,12 @@
           <span id="due-date-pill" class="hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500"></span>
           <button id="btn-open-peta-mobile" type="button" class="sm:hidden inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 cursor-pointer">
             <i data-lucide="map" class="w-3.5 h-3.5"></i> Peta
+          </button>
+          <a href="https://pospem.madiunkab.go.id/dashboard" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:text-blue-800 cursor-pointer" title="Buka POSPEM Kab. Madiun">
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i> POSPEM
+          </a>
+          <button id="btn-print-rekap" type="button" class="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 hover:text-slate-900 cursor-pointer" title="Cetak Rekap Gabungan per Nama Penerima">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i> Cetak
           </button>
           <button id="btn-export-filtered" type="button" class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:text-emerald-800 cursor-pointer">
             <i data-lucide="download" class="w-3.5 h-3.5"></i> Export
@@ -1062,25 +1101,80 @@
             </div>
           </form>
 
+          <div class="space-y-1.5">
+            <div class="text-[10px] font-bold uppercase tracking-wide text-slate-500 flex items-center justify-between">
+              <span>Peta Blok Dolopo (001–030)</span>
+            </div>
+            <div id="peta-blok-grid" class="grid grid-cols-6 gap-1"></div>
+          </div>
           <div id="peta-list" class="space-y-1.5"></div>
         </aside>
 
-        <!-- Area Preview PDF -->
-        <div class="flex-1 bg-slate-200/70 relative flex items-center justify-center min-h-[260px]">
-          <div id="peta-empty-state" class="text-center p-6 max-w-sm">
-            <div class="w-12 h-12 rounded-2xl bg-white text-emerald-600 flex items-center justify-center mx-auto mb-3 shadow-xs">
-              <i data-lucide="map-pin" class="w-6 h-6"></i>
+        <!-- Area Preview Peta Blok (Gambar PNG + PDF fallback) -->
+        <div class="flex-1 bg-slate-200/80 relative flex flex-col min-h-[300px] overflow-hidden">
+          <div id="peta-blok-toolbar" class="hidden px-3 py-2 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <button id="btn-peta-prev" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold cursor-pointer" title="Blok Sebelumnya">‹</button>
+              <span id="peta-blok-label" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold whitespace-nowrap">BLOK 001</span>
+              <button id="btn-peta-next" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold cursor-pointer" title="Blok Berikutnya">›</button>
+              <span id="peta-bidang-badge" class="hidden px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 text-xs font-extrabold whitespace-nowrap">Cari No. 001</span>
             </div>
-            <h4 class="text-sm font-bold text-slate-800">Belum Ada Peta PDF Dipilih</h4>
-            <p class="text-xs text-slate-600 mt-1 leading-relaxed">Tekan <strong>Upload PDF</strong> untuk membuka file Peta Objek Pajak dari HP/komputer, atau tekan <strong>Link</strong> untuk menyimpan tautan PDF Google Drive per kode blok NOP.</p>
+            <div class="flex items-center gap-1">
+              <button id="btn-peta-zoom-out" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold cursor-pointer" title="Perkecil">−</button>
+              <button id="btn-peta-zoom-reset" type="button" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-mono font-bold cursor-pointer min-w-[46px]">100%</button>
+              <button id="btn-peta-zoom-in" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold cursor-pointer" title="Perbesar">+</button>
+            </div>
           </div>
-          <iframe id="peta-pdf-frame" title="Preview Peta Objek Pajak PDF" class="hidden w-full h-full border-0 bg-white"></iframe>
+
+          <div id="peta-img-wrap" class="hidden flex-1 overflow-auto bg-white p-2">
+            <img id="peta-blok-img" src="" alt="Peta Blok PBB Desa Dolopo" class="max-w-none origin-top-left transition-transform duration-150 select-none" style="width: 100%;" />
+          </div>
+
+          <div id="peta-empty-state" class="flex-1 flex items-center justify-center text-center p-6 max-w-sm mx-auto">
+            <div>
+              <div class="w-12 h-12 rounded-2xl bg-white text-emerald-600 flex items-center justify-center mx-auto mb-3 shadow-xs">
+                <i data-lucide="map-pin" class="w-6 h-6"></i>
+              </div>
+              <h4 class="text-sm font-bold text-slate-800">Pilih Blok atau Upload Peta</h4>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed">Pilih salah satu <strong>Blok 001–030</strong> di daftar, atau tekan <strong>Upload PDF</strong> / <strong>Link</strong> untuk peta tambahan.</p>
+            </div>
+          </div>
+          <iframe id="peta-pdf-frame" title="Preview Peta Objek Pajak PDF" class="hidden w-full h-full flex-1 border-0 bg-white"></iframe>
         </div>
       </div>
     </div>
   </div>
 
   <!-- Toast Container -->
+  <!-- Modal Print Out Rekap per Nama Penerima -->
+  <div id="modal-print-rekap" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-4xl h-[92vh] sm:h-[88vh] rounded-t-3xl sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden card-enter">
+      <div class="no-print px-4 sm:px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div>
+          <h3 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="printer" class="w-5 h-5 text-emerald-600"></i>
+            Print Out Rekap per Nama Penerima
+          </h3>
+          <p id="print-rekap-subtitle" class="text-[11px] text-slate-500">Semua SPPT dengan nama penerima yang sama dikumpulkan dalam 1 lembar</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="print-rekap-filter" class="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:outline-none">
+            <option value="ALL">Semua SPPT</option>
+            <option value="MULTI">Hanya &gt;1 SPPT</option>
+            <option value="UNPAID">Hanya Belum Lunas</option>
+          </select>
+          <button id="btn-do-print-rekap" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">
+            <i data-lucide="printer" class="w-4 h-4"></i> Cetak / PDF
+          </button>
+          <button type="button" data-close-modal="modal-print-rekap" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 cursor-pointer">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+      <div id="print-rekap-body" class="flex-1 overflow-y-auto bg-slate-100 p-3 sm:p-5 space-y-3"></div>
+    </div>
+  </div>
+
   <div id="ptr-indicator" class="px-3.5 py-1.5 rounded-full bg-emerald-700 text-white text-xs font-bold shadow-lg flex items-center gap-1.5 pointer-events-none">
     <span id="ptr-text">Tarik untuk refresh...</span>
   </div>
@@ -2154,6 +2248,9 @@ function fmtDate(v) {
                       <a href="tel:${escapeHtml(String(g.hp).replace(/[^0-9+]/g, ''))}" class="touch-btn w-10 h-10 sm:w-9 sm:h-9 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 flex items-center justify-center" title="Telepon ${escapeHtml(g.hp)}">
                         <i data-lucide="phone" class="w-4 h-4"></i>
                       </a>` : ''}
+                    <button type="button" data-action="print-group" data-group="${escapeHtml(g.label)}" class="touch-btn w-10 h-10 sm:w-9 sm:h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center cursor-pointer" title="Cetak Gabungan SPPT Penerima Ini">
+                      <i data-lucide="printer" class="w-4 h-4"></i>
+                    </button>
                     ${unpaidNops.length > 0 ? `
                       <button type="button" data-action="wa-group" data-group="${escapeHtml(g.label)}" class="touch-btn w-10 h-10 sm:w-9 sm:h-9 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 flex items-center justify-center cursor-pointer" title="Kirim WA">
                         <i data-lucide="message-circle" class="w-4 h-4"></i>
@@ -2200,6 +2297,7 @@ function fmtDate(v) {
                                   <button type="button" data-action="receipt" data-nop="${escapeHtml(n.nop)}" class="w-full text-left px-3 py-2.5 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"><i data-lucide="printer" class="w-3.5 h-3.5 text-slate-600"></i> Lihat Struk</button>
                                   ${admin && n.dibayar > 0 && !n.setorBank ? `<button type="button" data-action="setor-one" data-nop="${escapeHtml(n.nop)}" class="w-full text-left px-3 py-2.5 hover:bg-amber-50 flex items-center gap-2 text-amber-700 cursor-pointer"><i data-lucide="building-2" class="w-3.5 h-3.5"></i> Setor Bank</button>` : ''}
                                   <button type="button" data-action="open-peta-nop" data-nop="${escapeHtml(n.nop)}" class="w-full text-left px-3 py-2.5 hover:bg-slate-50 flex items-center gap-2 text-emerald-700 cursor-pointer"><i data-lucide="map" class="w-3.5 h-3.5"></i> Peta Objek Pajak</button>
+                                  <button type="button" data-action="open-pospem" data-nop="${escapeHtml(n.nop)}" class="w-full text-left px-3 py-2.5 hover:bg-blue-50 flex items-center gap-2 text-blue-700 cursor-pointer"><i data-lucide="external-link" class="w-3.5 h-3.5"></i> Cek POSPEM (Salin NOP)</button>
                                   <button type="button" data-action="edit-nop" data-nop="${escapeHtml(n.nop)}" class="w-full text-left px-3 py-2.5 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"><i data-lucide="pencil" class="w-3.5 h-3.5 text-slate-600"></i> Edit Data</button>
                                   ${admin && n.dibayar > 0 ? `<button type="button" data-action="cancel-pay" data-nop="${escapeHtml(n.nop)}" class="w-full text-left px-3 py-2.5 hover:bg-rose-50 flex items-center gap-2 text-rose-600 cursor-pointer"><i data-lucide="undo-2" class="w-3.5 h-3.5"></i> Batal Bayar</button>` : ''}
                                 </div>` : ''}
@@ -2242,6 +2340,7 @@ function fmtDate(v) {
                                 <button type="button" data-action="receipt" data-nop="${escapeHtml(n.nop)}" class="w-full text-left px-3 py-2.5 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"><i data-lucide="printer" class="w-4 h-4 text-slate-600"></i> Lihat / Cetak Struk</button>
                                 ${admin && n.dibayar > 0 && !n.setorBank ? `<button type="button" data-action="setor-one" data-nop="${escapeHtml(n.nop)}" class="w-full text-left px-3 py-2.5 hover:bg-amber-50 flex items-center gap-2 text-amber-700 cursor-pointer"><i data-lucide="building-2" class="w-4 h-4"></i> Setor Bank</button>` : ''}
                                 <button type="button" data-action="open-peta-nop" data-nop="${escapeHtml(n.nop)}" class="w-full text-left px-3 py-2.5 hover:bg-slate-50 flex items-center gap-2 text-emerald-700 cursor-pointer"><i data-lucide="map" class="w-4 h-4"></i> Peta Objek Pajak</button>
+                                <button type="button" data-action="open-pospem" data-nop="${escapeHtml(n.nop)}" class="w-full text-left px-3 py-2.5 hover:bg-blue-50 flex items-center gap-2 text-blue-700 cursor-pointer"><i data-lucide="external-link" class="w-4 h-4"></i> Cek POSPEM (Salin NOP)</button>
                                 <button type="button" data-action="edit-nop" data-nop="${escapeHtml(n.nop)}" class="w-full text-left px-3 py-2.5 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"><i data-lucide="pencil" class="w-4 h-4 text-slate-600"></i> Edit Data</button>
                                 ${admin && n.dibayar > 0 ? `<button type="button" data-action="cancel-pay" data-nop="${escapeHtml(n.nop)}" class="w-full text-left px-3 py-2.5 hover:bg-rose-50 flex items-center gap-2 text-rose-600 cursor-pointer"><i data-lucide="undo-2" class="w-4 h-4"></i> Batal Bayar</button>` : ''}
                               </div>` : ''}
@@ -2806,56 +2905,294 @@ function fmtDate(v) {
         lucide.createIcons();
       }
 
+      const PETA_MAX_BLOK = 30;
+      let petaCurrentBlok = 1;
+      let petaZoom = 100;
+
+      function parseNopBlokAndBidang(nopRaw) {
+        const s = String(nopRaw || '').trim();
+        const parts = s.split('.');
+        if (parts.length >= 6) {
+          return {
+            blok: String(parts[4]).padStart(3, '0').slice(-3),
+            bidang: String(parts[5]).replace(/^0+/, '').padStart(3, '0')
+          };
+        }
+        const digits = s.replace(/[^0-9]/g, '');
+        if (digits.length >= 17) {
+          return {
+            blok: digits.slice(10, 13),
+            bidang: digits.slice(13, 17).replace(/^0+/, '').padStart(3, '0')
+          };
+        }
+        return { blok: '', bidang: '' };
+      }
+
+      function renderPetaBlokGrid() {
+        const grid = document.getElementById('peta-blok-grid');
+        if (!grid) return;
+        let html = '';
+        for (let i = 1; i <= PETA_MAX_BLOK; i++) {
+          const code = String(i).padStart(3, '0');
+          const active = petaCurrentBlok === i && !state.activePetaId;
+          html += `<button type="button" data-peta-blok="${i}" class="py-1.5 rounded-lg text-[10px] font-bold cursor-pointer transition ${active ? 'bg-emerald-600 text-white shadow-xs' : 'bg-white hover:bg-emerald-50 text-slate-700 border border-slate-200'}">${code}</button>`;
+        }
+        grid.innerHTML = html;
+      }
+
+      function applyPetaZoom() {
+        const img = document.getElementById('peta-blok-img');
+        const btn = document.getElementById('btn-peta-zoom-reset');
+        if (img) img.style.width = `${petaZoom}%`;
+        if (btn) btn.textContent = `${petaZoom}%`;
+      }
+
+      function showBundledBlok(blokNum, bidangLabel = '') {
+        const n = Math.max(1, Math.min(PETA_MAX_BLOK, Number(blokNum) || 1));
+        petaCurrentBlok = n;
+        state.activePetaId = null;
+        const code = String(n).padStart(3, '0');
+        const imgPath = `peta/blok-${code}.png`;
+
+        const frame = document.getElementById('peta-pdf-frame');
+        const empty = document.getElementById('peta-empty-state');
+        const toolbar = document.getElementById('peta-blok-toolbar');
+        const imgWrap = document.getElementById('peta-img-wrap');
+        const img = document.getElementById('peta-blok-img');
+        const lbl = document.getElementById('peta-blok-label');
+        const bidangBadge = document.getElementById('peta-bidang-badge');
+        const newTab = document.getElementById('btn-peta-newtab');
+
+        frame.classList.add('hidden');
+        frame.src = 'about:blank';
+        empty.classList.add('hidden');
+        toolbar.classList.remove('hidden');
+        imgWrap.classList.remove('hidden');
+        img.onerror = () => {
+          imgWrap.classList.add('hidden');
+          empty.classList.remove('hidden');
+        };
+        img.src = imgPath;
+        lbl.textContent = `BLOK ${code}`;
+        if (bidangLabel) {
+          bidangBadge.textContent = `Cari No. ${bidangLabel}`;
+          bidangBadge.classList.remove('hidden');
+        } else {
+          bidangBadge.classList.add('hidden');
+        }
+        petaZoom = 100;
+        applyPetaZoom();
+        newTab.href = imgPath;
+        newTab.classList.remove('hidden');
+        renderPetaBlokGrid();
+        renderPetaList();
+      }
+
       function selectPetaItem(id) {
         const item = getAllPetaItems().find(x => x.id === id);
         const frame = document.getElementById('peta-pdf-frame');
         const empty = document.getElementById('peta-empty-state');
+        const toolbar = document.getElementById('peta-blok-toolbar');
+        const imgWrap = document.getElementById('peta-img-wrap');
         const newTab = document.getElementById('btn-peta-newtab');
         if (!item) {
           state.activePetaId = null;
           frame.classList.add('hidden');
           frame.src = 'about:blank';
+          toolbar.classList.add('hidden');
+          imgWrap.classList.add('hidden');
           empty.classList.remove('hidden');
           newTab.classList.add('hidden');
+          renderPetaBlokGrid();
           renderPetaList();
           return;
         }
         state.activePetaId = item.id;
+        toolbar.classList.add('hidden');
+        imgWrap.classList.add('hidden');
         const urls = item.isLocal ? { preview: item.url, open: item.url } : convertDrivePdfUrl(item.url);
         frame.src = urls.preview;
         frame.classList.remove('hidden');
         empty.classList.add('hidden');
         newTab.href = urls.open;
         newTab.classList.remove('hidden');
+        renderPetaBlokGrid();
         renderPetaList();
       }
 
       function openPetaModal(nopForMatch = '') {
         const items = getAllPetaItems();
+        const parsed = parseNopBlokAndBidang(nopForMatch);
         document.getElementById('peta-modal-subtitle').textContent = nopForMatch
-          ? `Mencari peta untuk NOP: ${nopForMatch}`
-          : 'Upload file PDF lokal atau simpan link PDF Google Drive per blok';
+          ? `NOP: ${nopForMatch}${parsed.blok ? ` • Blok ${parsed.blok} / Bidang ${parsed.bidang}` : ''}`
+          : 'Pilih Blok 001–030 (Desa Dolopo) atau upload PDF/link per blok';
 
-        let matched = null;
-        if (nopForMatch) {
-          const cleanNop = String(nopForMatch).replace(/[^0-9]/g, '');
-          matched = items.find(it => it.blok && (String(nopForMatch).includes(it.blok) || cleanNop.includes(String(it.blok).replace(/[^0-9]/g, ''))));
-          const blokIn = document.getElementById('peta-link-blok');
-          if (blokIn && !blokIn.value) {
-            const parts = String(nopForMatch).split('.');
-            if (parts.length >= 3) blokIn.value = parts[2];
-          }
+        const blokIn = document.getElementById('peta-link-blok');
+        if (blokIn && parsed.blok) blokIn.value = parsed.blok;
+
+        const blokNum = parseInt(parsed.blok, 10);
+        if (blokNum >= 1 && blokNum <= PETA_MAX_BLOK) {
+          showBundledBlok(blokNum, parsed.bidang);
+        } else if (nopForMatch) {
+          const matched = items.find(it => it.blok && parsed.blok && String(it.blok).includes(parsed.blok));
+          if (matched) selectPetaItem(matched.id);
+          else showBundledBlok(petaCurrentBlok || 1, parsed.bidang);
+        } else if (state.activePetaId && items.some(i => i.id === state.activePetaId)) {
+          selectPetaItem(state.activePetaId);
+        } else {
+          showBundledBlok(petaCurrentBlok || 1, '');
         }
-        if (matched) selectPetaItem(matched.id);
-        else if (state.activePetaId && items.some(i => i.id === state.activePetaId)) selectPetaItem(state.activePetaId);
-        else if (items.length > 0) selectPetaItem(items[0].id);
-        else selectPetaItem(null);
 
         openModal('modal-peta-pdf');
       }
 
+      let printTargetGroupLabel = null;
+
+      function getPrintFilteredGroups() {
+        const groups = buildGroupedData();
+        const mode = (document.getElementById('print-rekap-filter') || {}).value || 'ALL';
+        const q = (state.search || '').trim().toLowerCase();
+        const qDigits = q.replace(/[^0-9]/g, '');
+        const out = [];
+
+        groups.forEach(g => {
+          if (printTargetGroupLabel) {
+            if (g.label !== printTargetGroupLabel) return;
+          } else {
+            if (state.filterRt !== 'ALL' && String(g.rt) !== state.filterRt) return;
+          }
+          const gHpDigits = String(g.hp || '').replace(/[^0-9]/g, '');
+          const groupMatch = !q || printTargetGroupLabel || g.nama.toLowerCase().includes(q) || (qDigits.length >= 4 && gHpDigits.includes(qDigits)) || `rt ${g.rt}`.toLowerCase().includes(q);
+          const rows = [];
+          Object.values(g.wps).forEach(wp => {
+            const wpMatch = wp.nama.toLowerCase().includes(q);
+            wp.nops.forEach(item => {
+              if (!printTargetGroupLabel && !nopMatchesFilter(item)) return;
+              if (mode === 'UNPAID' && item.status === 'LUNAS') return;
+              const nopClean = item.nop.replace(/[^0-9]/g, '');
+              const okSearch = !q || printTargetGroupLabel || groupMatch || wpMatch || item.nop.toLowerCase().includes(q) || (qDigits.length >= 3 && nopClean.includes(qDigits));
+              if (okSearch) rows.push({ ...item, wpNama: wp.nama });
+            });
+          });
+          if (mode === 'MULTI' && rows.length < 2) return;
+          if (rows.length > 0) {
+            const total = rows.reduce((s, r) => s + r.tagihan, 0);
+            const dibayar = rows.reduce((s, r) => s + r.dibayar, 0);
+            out.push({ ...g, rows, total, dibayar, sisa: Math.max(0, total - dibayar) });
+          }
+        });
+        out.sort((a, b) => a.nama.localeCompare(b.nama, 'id'));
+        return out;
+      }
+
+      function renderPrintRekap() {
+        const body = document.getElementById('print-rekap-body');
+        if (!body) return;
+        const groups = getPrintFilteredGroups();
+        const grandTotal = groups.reduce((s, g) => s + g.total, 0);
+        const grandPaid = groups.reduce((s, g) => s + g.dibayar, 0);
+        const grandSisa = Math.max(0, grandTotal - grandPaid);
+        const grandSppt = groups.reduce((s, g) => s + g.rows.length, 0);
+        const tglCetak = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+        const rtTxt = printTargetGroupLabel ? printTargetGroupLabel : (state.filterRt === 'ALL' ? 'Semua RT' : `RT ${state.filterRt}`);
+
+        if (groups.length === 0) {
+          body.innerHTML = `<div class="bg-white rounded-xl border border-slate-200 p-8 text-center text-sm text-slate-600">Tidak ada data penerima yang cocok untuk dicetak.</div>`;
+          return;
+        }
+
+        body.innerHTML = `
+          <div class="bg-white rounded-xl border border-slate-300 p-4 text-center">
+            <div class="text-base font-extrabold text-slate-900 uppercase">REKAP TAGIHAN PBB PER NAMA PENERIMA</div>
+            <div class="text-xs text-slate-600 mt-0.5">${escapeHtml(state.db.currentYear)} • ${escapeHtml(rtTxt)} • Dicetak: ${escapeHtml(tglCetak)}</div>
+            <div class="mt-2 flex flex-wrap justify-center gap-4 text-xs font-bold text-slate-800">
+              <span>${groups.length} Penerima</span>
+              <span>${grandSppt} SPPT</span>
+              <span>Total: ${formatRupiah(grandTotal)}</span>
+              <span class="text-emerald-700">Terbayar: ${formatRupiah(grandPaid)}</span>
+              <span class="text-rose-700">Sisa: ${formatRupiah(grandSisa)}</span>
+            </div>
+          </div>
+
+          ${groups.map(g => `
+            <div class="print-card bg-white rounded-xl border border-slate-300 overflow-hidden text-xs">
+              <div class="px-3.5 py-2.5 bg-slate-100 border-b border-slate-300 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="font-extrabold text-slate-900 text-sm">${escapeHtml(g.nama)}</span>
+                  <span class="ml-1.5 text-[11px] font-semibold text-slate-600">(RT ${escapeHtml(g.rt)}${g.hp ? ` • ${escapeHtml(g.hp)}` : ''})</span>
+                </div>
+                <div class="text-[11px] font-bold text-slate-700">${g.rows.length} SPPT • Sisa: <span class="${g.sisa > 0 ? 'text-rose-700' : 'text-emerald-700'}">${g.sisa > 0 ? formatRupiah(g.sisa) : 'LUNAS'}</span></div>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-[11px]">
+                  <thead>
+                    <tr class="border-b border-slate-300 bg-slate-50 text-slate-700">
+                      <th class="px-2 py-1.5 w-7">No</th>
+                      <th class="px-2 py-1.5">NOP</th>
+                      <th class="px-2 py-1.5">Nama WP</th>
+                      <th class="px-2 py-1.5 text-right">Tagihan</th>
+                      <th class="px-2 py-1.5 text-right">Dibayar</th>
+                      <th class="px-2 py-1.5 text-center">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-200">
+                    ${g.rows.map((r, i) => `
+                      <tr>
+                        <td class="px-2 py-1.5 text-slate-500">${i + 1}</td>
+                        <td class="px-2 py-1.5 font-mono text-[10px] whitespace-nowrap">${escapeHtml(r.nop)}</td>
+                        <td class="px-2 py-1.5 font-semibold text-slate-800">${escapeHtml(r.wpNama)}</td>
+                        <td class="px-2 py-1.5 text-right tabular-nums whitespace-nowrap">${formatRupiah(r.tagihan)}</td>
+                        <td class="px-2 py-1.5 text-right tabular-nums whitespace-nowrap">${formatRupiah(r.dibayar)}</td>
+                        <td class="px-2 py-1.5 text-center font-bold ${r.status === 'LUNAS' ? 'text-emerald-700' : (r.status === 'DICICIL' ? 'text-amber-700' : 'text-rose-700')}">${escapeHtml(r.status)}</td>
+                      </tr>`).join('')}
+                  </tbody>
+                  <tfoot>
+                    <tr class="border-t border-slate-300 bg-slate-50 font-extrabold">
+                      <td colspan="3" class="px-2 py-1.5 text-right">Subtotal ${escapeHtml(g.nama)} (${g.rows.length} SPPT)</td>
+                      <td class="px-2 py-1.5 text-right tabular-nums whitespace-nowrap">${formatRupiah(g.total)}</td>
+                      <td class="px-2 py-1.5 text-right tabular-nums whitespace-nowrap">${formatRupiah(g.dibayar)}</td>
+                      <td class="px-2 py-1.5 text-center whitespace-nowrap ${g.sisa > 0 ? 'text-rose-700' : 'text-emerald-700'}">${g.sisa > 0 ? `Sisa ${formatRupiah(g.sisa)}` : 'LUNAS'}</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+              <div class="px-3.5 py-2 border-t border-slate-200 flex justify-between text-[10px] text-slate-500">
+                <span>Penerima: ______________________</span>
+                <span>Petugas: ______________________</span>
+              </div>
+            </div>`).join('')}
+        `;
+      }
+
+      function openPrintRekapModal(groupLabel = null) {
+        printTargetGroupLabel = groupLabel;
+        const sel = document.getElementById('print-rekap-filter');
+        if (sel) sel.value = groupLabel ? 'ALL' : sel.value;
+        renderPrintRekap();
+        openModal('modal-print-rekap');
+      }
+
       // Bind Events
       function bindEvents() {
+        // Peta Blok Dolopo (001–030) controls
+        const petaGridEl = document.getElementById('peta-blok-grid');
+        if (petaGridEl) {
+          petaGridEl.addEventListener('click', e => {
+            const btn = e.target.closest('[data-peta-blok]');
+            if (btn) showBundledBlok(btn.dataset.petaBlok, '');
+          });
+        }
+        const bPrev = document.getElementById('btn-peta-prev');
+        const bNext = document.getElementById('btn-peta-next');
+        const bZIn = document.getElementById('btn-peta-zoom-in');
+        const bZOut = document.getElementById('btn-peta-zoom-out');
+        const bZRst = document.getElementById('btn-peta-zoom-reset');
+        if (bPrev) bPrev.addEventListener('click', () => showBundledBlok(petaCurrentBlok > 1 ? petaCurrentBlok - 1 : PETA_MAX_BLOK, ''));
+        if (bNext) bNext.addEventListener('click', () => showBundledBlok(petaCurrentBlok < PETA_MAX_BLOK ? petaCurrentBlok + 1 : 1, ''));
+        if (bZIn) bZIn.addEventListener('click', () => { petaZoom = Math.min(350, petaZoom + 40); applyPetaZoom(); });
+        if (bZOut) bZOut.addEventListener('click', () => { petaZoom = Math.max(80, petaZoom - 40); applyPetaZoom(); });
+        if (bZRst) bZRst.addEventListener('click', () => { petaZoom = 100; applyPetaZoom(); });
+
         document.querySelectorAll('.nav-tab, .mobile-nav-btn').forEach(btn => {
           btn.addEventListener('click', () => {
             state.activeTab = btn.dataset.tab;
@@ -3073,7 +3410,8 @@ function fmtDate(v) {
           const act = e.target.closest('[data-action]');
           if (!act) return;
           const a = act.dataset.action;
-          if (a === 'wa-group') openWaModal(act.dataset.group);
+          if (a === 'print-group') openPrintRekapModal(act.dataset.group);
+          else if (a === 'wa-group') openWaModal(act.dataset.group);
           else if (a === 'toggle-select-group') {
             const g = buildGroupedData().find(x => x.label === act.dataset.group);
             if (!g) return;
@@ -3117,6 +3455,12 @@ function fmtDate(v) {
           } else if (a === 'pay-one') { state.openMenuNop = null; openPayModal([act.dataset.nop]); }
           else if (a === 'setor-one') { state.openMenuNop = null; executeSetorBank([act.dataset.nop]); }
           else if (a === 'open-peta-nop') { state.openMenuNop = null; openPetaModal(act.dataset.nop); }
+          else if (a === 'open-pospem') {
+            state.openMenuNop = null;
+            copyToClipboard(act.dataset.nop, `NOP disalin: ${act.dataset.nop} — tempel di POSPEM`);
+            window.open('https://pospem.madiunkab.go.id/dashboard', '_blank', 'noopener');
+            renderTagihan();
+          }
           else if (a === 'edit-nop') { state.openMenuNop = null; openEditModal(act.dataset.nop, false); }
           else if (a === 'receipt') { state.openMenuNop = null; openReceiptModal(act.dataset.nop); }
           else if (a === 'cancel-pay') {
@@ -3212,6 +3556,9 @@ function fmtDate(v) {
             };
           }), `PBB_${state.db.currentYear.replace(/\s+/g, '_')}.xlsx`);
         };
+        document.getElementById('btn-print-rekap').addEventListener('click', () => openPrintRekapModal(null));
+        document.getElementById('print-rekap-filter').addEventListener('change', renderPrintRekap);
+        document.getElementById('btn-do-print-rekap').addEventListener('click', () => window.print());
         document.getElementById('btn-export-filtered').addEventListener('click', exportActiveYear);
         document.getElementById('btn-export-siap-setor').addEventListener('click', () => {
           const masterMap = getMasterMap();
