@@ -4,14 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0, viewport-fit=cover" />
   <meta name="theme-color" content="#059669" />
-  <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
-  <link rel="apple-touch-icon" href="icon-192.png" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="PBB Desa" />
-
   <title>Sistem PBB Desa — Mobile, Sync &amp; Denda</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -81,6 +73,37 @@
       #print-area, #print-area * { visibility: visible; }
       #print-area { position: fixed; inset: 0; background: #fff; padding: 24px; z-index: 9999; }
     }
+
+    /* === MOBILE FIELD UX ENHANCEMENTS === */
+    @media (max-width: 639px) {
+      .sticky-search-card {
+        position: sticky;
+        top: 60px;
+        z-index: 25;
+      }
+      .touch-btn {
+        min-height: 44px;
+        min-width: 44px;
+      }
+    }
+    .compact-sppt-row {
+      padding: 0.5rem 0.65rem !important;
+    }
+    #ptr-indicator {
+      position: fixed;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%) translateY(-120%);
+      z-index: 80;
+      transition: transform 0.2s ease;
+    }
+    #ptr-indicator.show {
+      transform: translateX(-50%) translateY(10px);
+    }
+    .dark .sticky-search-card { background-color: #1e293b !important; border-color: #334155 !important; }
+    .dark .sppt-more-menu { background-color: #1e293b !important; border-color: #334155 !important; }
+    .dark #cash-strip { background-color: #064e3b !important; border-color: #065f46 !important; color: #d1fae5 !important; }
+    .dark #recent-paid-strip { background-color: #1e293b !important; border-color: #334155 !important; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col overflow-x-hidden">
@@ -224,22 +247,41 @@
 
     <!-- TAB 1: DATA TAGIHAN -->
     <section id="view-tagihan" class="tab-view space-y-3 sm:space-y-4">
-      <div class="bg-white rounded-2xl border border-slate-200/80 p-3 sm:p-4 shadow-sm space-y-2.5">
+      <div id="cash-strip" class="hidden rounded-2xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+        <div class="min-w-0">
+          <span class="text-emerald-800 font-semibold">Kas Tunai Belum Setor:</span>
+          <strong id="cash-strip-amount" class="text-emerald-950 font-extrabold ml-1 tabular-nums">Rp 0</strong>
+          <span id="cash-strip-count" class="text-emerald-700 font-medium ml-1">(0 SPPT)</span>
+        </div>
+        <span id="offline-queue-badge" class="hidden shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500 text-white cursor-pointer" title="Klik untuk kirim antrean sekarang">0 belum kirim</span>
+      </div>
+
+      <div id="recent-paid-strip" class="hidden rounded-xl border border-slate-200 bg-white px-3 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <span class="text-[10px] font-bold uppercase tracking-wide text-slate-400 shrink-0">Terakhir:</span>
+        <div id="recent-paid-list" class="flex items-center gap-1.5"></div>
+      </div>
+
+      <div class="sticky-search-card bg-white/95 backdrop-blur rounded-2xl border border-slate-200/80 p-3 sm:p-4 shadow-sm space-y-2.5">
         <div class="flex flex-col sm:flex-row gap-2">
           <div class="relative flex-1">
             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-            <input id="search-input" type="text" placeholder="Cari Penerima, WP, NOP, atau No HP..."
-              class="w-full pl-9 pr-9 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-slate-50/60" />
-            <button id="btn-clear-search" type="button" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1.5">
+            <input id="search-input" type="search" inputmode="search" placeholder="Cari Nama, HP, atau 4 digit akhir NOP..."
+              class="w-full pl-9 pr-10 py-2.5 min-h-[44px] rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-slate-50/60" />
+            <button id="btn-clear-search" type="button" class="hidden absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700 w-9 h-9 flex items-center justify-center rounded-lg cursor-pointer">
               <i data-lucide="x" class="w-4 h-4"></i>
             </button>
           </div>
-          <div class="flex gap-2">
-            <select id="filter-rt" class="flex-1 sm:flex-none rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <div class="flex gap-1.5">
+            <select id="filter-rt" class="flex-1 sm:flex-none min-h-[44px] rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
               <option value="ALL">Semua RT</option>
             </select>
-            <button id="btn-toggle-expand-all" type="button"
-              class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-3 py-2.5 text-xs font-semibold text-slate-700 whitespace-nowrap transition cursor-pointer">
+            <button id="btn-toggle-compact" type="button" title="Mode Tampilan Ringkas (1 baris)"
+              class="touch-btn inline-flex items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 whitespace-nowrap transition cursor-pointer">
+              <i data-lucide="rows-3" class="w-4 h-4"></i>
+              <span class="hidden sm:inline">Ringkas</span>
+            </button>
+            <button id="btn-toggle-expand-all" type="button" title="Buka / Tutup Semua"
+              class="touch-btn inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 whitespace-nowrap transition cursor-pointer">
               <i data-lucide="unfold-vertical" class="w-4 h-4"></i>
               <span class="hidden sm:inline">Buka Semua</span>
             </button>
@@ -602,7 +644,7 @@
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Tarif Denda / Bulan (%)</label>
-              <input id="cfg-penalty-rate" type="number" step="0.1" min="0" max="10"
+              <input id="cfg-penalty-rate" type="number" inputmode="decimal" step="0.1" min="0" max="10"
                 class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
           </div>
@@ -610,7 +652,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Maksimal Bulan Denda</label>
-              <input id="cfg-penalty-max" type="number" step="1" min="1" max="36"
+              <input id="cfg-penalty-max" type="number" inputmode="numeric" step="1" min="1" max="36"
                 class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
             <div class="flex items-end">
@@ -873,7 +915,7 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">No HP / WA</label>
-            <input id="edit-hp" type="tel" placeholder="0812xxxxxxxx"
+            <input id="edit-hp" type="tel" inputmode="tel" placeholder="0812xxxxxxxx"
               class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
         </div>
@@ -914,7 +956,7 @@
       <div class="p-5 space-y-3">
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor WhatsApp Tujuan</label>
-          <input id="wa-phone" type="tel" placeholder="0812xxxxxxxx"
+          <input id="wa-phone" type="tel" inputmode="tel" placeholder="0812xxxxxxxx"
             class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
         <div>
@@ -1039,7 +1081,14 @@
   </div>
 
   <!-- Toast Container -->
-  <div id="toast-container" class="fixed top-16 right-3 sm:right-4 z-[60] flex flex-col gap-2 pointer-events-none max-w-[90vw]"></div>
+  <div id="ptr-indicator" class="px-3.5 py-1.5 rounded-full bg-emerald-700 text-white text-xs font-bold shadow-lg flex items-center gap-1.5 pointer-events-none">
+    <span id="ptr-text">Tarik untuk refresh...</span>
+  </div>
+  <div id="toast-container" class="fixed bottom-20 left-3 right-3 sm:bottom-auto sm:top-16 sm:left-auto sm:right-4 z-[70] flex flex-col items-center sm:items-end gap-2 pointer-events-none"></div>
+  <button id="btn-scroll-top" type="button" title="Kembali ke Atas"
+    class="hidden fixed bottom-20 right-3.5 sm:bottom-6 sm:right-6 z-40 w-11 h-11 rounded-full bg-slate-900/90 hover:bg-slate-800 text-white shadow-lg flex items-center justify-center cursor-pointer transition">
+    <i data-lucide="arrow-up" class="w-5 h-5"></i>
+  </button>
 
   <script>
     (function () {
@@ -1246,7 +1295,7 @@ function fmtDate(v) {
           settings: {
             syncUrl: 'https://script.google.com/macros/s/AKfycbzncu7HKIv6j4TygozveUuEj50eKukCa8WGu-8aX5PDOyCUUAHksdL0ytiR9JWkyFzO/exec',
             syncToken: '',
-            autoSync: false,
+            autoSync: true,
             lastSyncedAt: '',
             dueDates: { 'DATA 2026': '2026-09-30', 'DATA 2025': '2025-09-30' },
             penaltyRatePct: 1,
@@ -1288,6 +1337,10 @@ function fmtDate(v) {
       }
 
       const state = {
+        compactMode: (() => { try { return localStorage.getItem('pbb_compact_mode') === '1'; } catch (e) { return false; } })(),
+        pendingSyncCount: (() => { try { return Number(localStorage.getItem('pbb_pending_sync') || '0') || 0; } catch (e) { return 0; } })(),
+        recentPaid: (() => { try { return JSON.parse(localStorage.getItem('pbb_recent_paid') || '[]'); } catch (e) { return []; } })(),
+        openMenuNop: null,
         db: loadDatabase(),
         activeTab: 'tagihan',
         search: '',
@@ -1325,12 +1378,39 @@ function fmtDate(v) {
         return (u.rts || []).map(x => String(x).trim().toUpperCase()).includes(cleanRt);
       }
 
+      function setPendingSync(n) {
+        state.pendingSyncCount = Math.max(0, Number(n) || 0);
+        try { localStorage.setItem('pbb_pending_sync', String(state.pendingSyncCount)); } catch (e) {}
+        const badge = document.getElementById('offline-queue-badge');
+        if (badge) {
+          if (state.pendingSyncCount > 0) {
+            badge.textContent = `${state.pendingSyncCount} belum kirim`;
+            badge.classList.remove('hidden');
+          } else {
+            badge.classList.add('hidden');
+          }
+        }
+      }
+
+      function addRecentPaid(nop, wp, nominal) {
+        const cleanNop = String(nop || '').trim();
+        const entry = { nop: cleanNop, wp: String(wp || 'WP').trim(), nominal: bersihkanAngka(nominal), time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) };
+        state.recentPaid = [entry, ...state.recentPaid.filter(x => x.nop !== cleanNop)].slice(0, 5);
+        try { localStorage.setItem('pbb_recent_paid', JSON.stringify(state.recentPaid)); } catch (e) {}
+      }
+
       function saveDatabase(triggerAutoSync = false) {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state.db));
         } catch (e) { /* ignore */ }
         if (triggerAutoSync && state.db.settings.autoSync && state.db.settings.syncUrl) {
-          pushToSheets(true);
+          if (!navigator.onLine) {
+            setPendingSync(state.pendingSyncCount + 1);
+            showToast('Offline: tersimpan di HP, otomatis kirim saat online', 'warning');
+          } else {
+            setPendingSync(state.pendingSyncCount + 1);
+            pushToSheets(true);
+          }
         }
       }
 
@@ -1407,7 +1487,7 @@ function fmtDate(v) {
         return p;
       }
 
-      function showToast(msg, type = 'success') {
+      function showToast(msg, type = 'success', options = null) {
         const container = document.getElementById('toast-container');
         const colors = {
           success: 'bg-emerald-700 text-white',
@@ -1416,14 +1496,66 @@ function fmtDate(v) {
           warning: 'bg-amber-600 text-white'
         };
         const el = document.createElement('div');
-        el.className = `pointer-events-auto px-3.5 py-2.5 rounded-xl shadow-lg text-xs font-semibold ${colors[type] || colors.info}`;
-        el.textContent = msg;
-        container.appendChild(el);
-        setTimeout(() => {
+        el.className = `pointer-events-auto w-full sm:w-auto max-w-md px-3.5 py-2.5 rounded-xl shadow-xl text-xs font-semibold flex items-center justify-between gap-2.5 ${colors[type] || colors.info}`;
+        const textSpan = document.createElement('span');
+        textSpan.className = 'flex-1';
+        textSpan.textContent = msg;
+        el.appendChild(textSpan);
+        const duration = (options && options.duration) ? options.duration : 2800;
+        let dismissed = false;
+        const removeEl = () => {
+          if (dismissed) return;
+          dismissed = true;
           el.style.opacity = '0';
-          el.style.transition = 'opacity 0.25s';
-          setTimeout(() => el.remove(), 260);
-        }, 2800);
+          el.style.transition = 'opacity 0.22s';
+          setTimeout(() => el.remove(), 240);
+        };
+        if (options && Array.isArray(options.actions)) {
+          options.actions.forEach(act => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'shrink-0 px-2.5 py-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-white font-bold text-[11px] cursor-pointer';
+            btn.textContent = act.label;
+            btn.addEventListener('click', () => {
+              if (act.onClick) act.onClick();
+              removeEl();
+            });
+            el.appendChild(btn);
+          });
+        }
+        container.appendChild(el);
+        setTimeout(removeEl, duration);
+      }
+
+      function normalizeWaPhone(raw) {
+        let p = String(raw || '').replace(/[^0-9]/g, '');
+        if (!p) return '';
+        if (p.startsWith('0')) p = '62' + p.slice(1);
+        else if (p.startsWith('8')) p = '62' + p;
+        return p;
+      }
+
+      function sendWaReceiptForNop(nop) {
+        const cleanNop = String(nop || '').trim();
+        const row = getActiveYearRows().find(r => String(r.nop).trim() === cleanNop);
+        if (!row) return;
+        const master = state.db.masterData.find(m => String(m.nop).trim() === cleanNop);
+        const hp = normalizeWaPhone(master ? master.hp : '');
+        const tag = getEffectiveDibayar(row) || bersihkanAngka(row.tagihan);
+        const tgl = row.tanggal && row.tanggal !== '-' ? row.tanggal : formatToday();
+        const tahun = String(state.db.currentYear || '').replace(/[^0-9]/g, '') || new Date().getFullYear();
+        const msg = [
+          `*BUKTI PEMBAYARAN PBB ${tahun}*`,
+          `Status: *${row.status || 'LUNAS'}*`,
+          `Nama WP: ${row.wp || (master ? master.wp : '-')}`,
+          `NOP: ${row.nop}`,
+          `Nominal: *${formatRupiah(tag)}*`,
+          `Tanggal: ${tgl} (${row.pembayar || 'TUNAI'})`,
+          ``,
+          `Terima kasih atas pembayaran PBB Anda.`
+        ].join('\n');
+        const url = hp ? `https://wa.me/${hp}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+        window.open(url, '_blank');
       }
 
       function copyToClipboard(text, okMsg = 'Berhasil disalin!') {
@@ -1553,12 +1685,14 @@ function fmtDate(v) {
         return window.location.protocol === 'file:' || window.location.origin === 'null';
       }
 
-      async function pullFromSheets() {
+      async function pullFromSheets(silent = false) {
         const url = (state.db.settings.syncUrl || '').trim();
         if (!url) {
-          showToast('Isi Web App URL Apps Script di tab Atur/Sync terlebih dahulu.', 'warning');
-          state.activeTab = 'settings';
-          renderAll();
+          if (!silent) {
+            showToast('Isi Web App URL Apps Script di tab Atur/Sync terlebih dahulu.', 'warning');
+            state.activeTab = 'settings';
+            renderAll();
+          }
           return;
         }
         state.syncState = 'syncing';
@@ -1577,7 +1711,7 @@ function fmtDate(v) {
             state.syncState = 'error';
             updateSyncIndicator();
             if (diagEl) diagEl.textContent = 'Gagal JSONP: ' + jsonpErr.message;
-            showToast('Gagal tarik data: ' + jsonpErr.message, 'error');
+            if (!silent) showToast('Gagal tarik data: ' + jsonpErr.message, 'error');
           }
           return;
         }
@@ -1597,7 +1731,7 @@ function fmtDate(v) {
             state.syncState = 'error';
             updateSyncIndicator();
             if (diagEl) diagEl.textContent = 'Gagal tarik data: ' + jsonpErr.message;
-            showToast('Gagal tarik data: ' + jsonpErr.message, 'error');
+            if (!silent) showToast('Gagal tarik data: ' + jsonpErr.message, 'error');
           }
         }
       }
@@ -1628,6 +1762,7 @@ function fmtDate(v) {
             });
             state.db.settings.lastSyncedAt = new Date().toISOString();
             state.syncState = 'ok';
+            setPendingSync(0);
             saveDatabase(false);
             if (!silent) showToast('Data dikirim ke Google Sheets (mode lokal/no-cors)!', 'success');
             updateSyncIndicator();
@@ -1650,6 +1785,7 @@ function fmtDate(v) {
           if (!json.ok) throw new Error(json.error || 'Server menolak data');
           state.db.settings.lastSyncedAt = new Date().toISOString();
           state.syncState = 'ok';
+          setPendingSync(0);
           saveDatabase(false);
           if (!silent) showToast('Semua data terkirim ke Google Sheets!');
           updateSyncIndicator();
@@ -1664,6 +1800,7 @@ function fmtDate(v) {
             });
             state.db.settings.lastSyncedAt = new Date().toISOString();
             state.syncState = 'ok';
+            setPendingSync(0);
             saveDatabase(false);
             if (!silent) showToast('Permintaan kirim terkirim (mode lokal/no-cors). Cek tab Sheets Anda!', 'info');
             updateSyncIndicator();
@@ -1831,26 +1968,96 @@ function fmtDate(v) {
         return true;
       }
 
-      function renderFilterChips() {
+      function renderFilterChips(counts = null) {
+        const labelMap = {
+          ALL: 'Semua',
+          JATUH_TEMPO: 'Jatuh Tempo',
+          BELUM_LUNAS: 'Belum Lunas',
+          DICICIL: 'Dicicil',
+          LUNAS: 'Lunas',
+          SIAP_SETOR: 'Belum Setor',
+          SUDAH_SETOR: 'Sudah Setor',
+          DATA_BARU: 'Data Baru'
+        };
         document.querySelectorAll('.filter-chip').forEach(btn => {
-          const active = btn.dataset.filter === state.filterStatus;
+          const key = btn.dataset.filter;
+          const active = key === state.filterStatus;
           btn.className = active
-            ? 'filter-chip px-3 py-1.5 rounded-full text-[11px] font-bold transition whitespace-nowrap bg-slate-900 text-white shadow-sm cursor-pointer'
-            : 'filter-chip px-3 py-1.5 rounded-full text-[11px] font-semibold transition whitespace-nowrap bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer';
+            ? 'filter-chip px-3 py-2 min-h-[36px] rounded-full text-[11px] font-bold transition whitespace-nowrap bg-slate-900 text-white shadow-sm cursor-pointer inline-flex items-center gap-1'
+            : 'filter-chip px-3 py-2 min-h-[36px] rounded-full text-[11px] font-semibold transition whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer inline-flex items-center gap-1';
+          if (counts && key !== 'DATA_BARU' && labelMap[key]) {
+            const c = counts[key] ?? 0;
+            btn.textContent = `${labelMap[key]} (${c})`;
+          }
         });
       }
 
+      function renderRecentPaidAndCash(groups) {
+        let cashAmt = 0, cashCnt = 0;
+        groups.forEach(g => {
+          Object.values(g.wps).forEach(wp => {
+            wp.nops.forEach(n => {
+              if (n.dibayar > 0 && !n.setorBank) { cashAmt += n.dibayar; cashCnt++; }
+            });
+          });
+        });
+        const strip = document.getElementById('cash-strip');
+        if (strip) {
+          if (cashCnt > 0 || state.pendingSyncCount > 0) {
+            strip.classList.remove('hidden');
+            document.getElementById('cash-strip-amount').textContent = formatRupiah(cashAmt);
+            document.getElementById('cash-strip-count').textContent = `(${cashCnt} SPPT)`;
+          } else {
+            strip.classList.add('hidden');
+          }
+        }
+        setPendingSync(state.pendingSyncCount);
+
+        const recStrip = document.getElementById('recent-paid-strip');
+        const recList = document.getElementById('recent-paid-list');
+        if (recStrip && recList) {
+          if (state.recentPaid && state.recentPaid.length > 0) {
+            recStrip.classList.remove('hidden');
+            recList.innerHTML = state.recentPaid.map(r => `
+              <button type="button" data-recent-nop="${escapeHtml(r.nop)}" class="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-[11px] font-semibold text-emerald-800 cursor-pointer whitespace-nowrap">
+                ${escapeHtml(r.wp.split(' ')[0])} · ${formatRupiah(r.nominal)}
+              </button>`).join('');
+          } else {
+            recStrip.classList.add('hidden');
+          }
+        }
+      }
+
       function renderTagihan() {
-        renderFilterChips();
         const admin = isAdmin();
         const groups = buildGroupedData();
+        const counts = { ALL: 0, JATUH_TEMPO: 0, BELUM_LUNAS: 0, DICICIL: 0, LUNAS: 0, SIAP_SETOR: 0, SUDAH_SETOR: 0, DATA_BARU: 0 };
+        groups.forEach(g => {
+          if (state.filterRt !== 'ALL' && String(g.rt) !== state.filterRt) return;
+          Object.values(g.wps).forEach(wp => {
+            wp.nops.forEach(n => {
+              counts.ALL++;
+              if (n.isOverdue) counts.JATUH_TEMPO++;
+              if (n.status === 'BELUM LUNAS') counts.BELUM_LUNAS++;
+              if (n.status === 'DICICIL') counts.DICICIL++;
+              if (n.status === 'LUNAS') counts.LUNAS++;
+              if (n.dibayar > 0 && !n.setorBank) counts.SIAP_SETOR++;
+              if (n.setorBank) counts.SUDAH_SETOR++;
+              if (n.isUnknown) counts.DATA_BARU++;
+            });
+          });
+        });
+        renderFilterChips(counts);
+        renderRecentPaidAndCash(groups);
         const q = state.search.trim().toLowerCase();
+        const qDigits = q.replace(/[^0-9]/g, '');
         const filteredGroups = [];
         let spptCount = 0;
 
         groups.forEach(g => {
           if (state.filterRt !== 'ALL' && String(g.rt) !== state.filterRt) return;
-          const groupMatch = !q || g.nama.toLowerCase().includes(q) || g.hp.toLowerCase().includes(q) || `rt ${g.rt}`.toLowerCase().includes(q);
+          const gHpDigits = String(g.hp || '').replace(/[^0-9]/g, '');
+          const groupMatch = !q || g.nama.toLowerCase().includes(q) || g.hp.toLowerCase().includes(q) || (qDigits.length >= 4 && gHpDigits.includes(qDigits)) || `rt ${g.rt}`.toLowerCase().includes(q);
           const wpsOut = [];
           let gt = 0, gc = 0, gd = 0;
 
@@ -1858,7 +2065,11 @@ function fmtDate(v) {
             const wpMatch = wp.nama.toLowerCase().includes(q);
             const nopsFiltered = wp.nops.filter(item => {
               if (!nopMatchesFilter(item)) return false;
-              return !q || groupMatch || wpMatch || item.nop.toLowerCase().includes(q) || item.keterangan.toLowerCase().includes(q);
+              if (!q || groupMatch || wpMatch) return true;
+              const nopClean = item.nop.replace(/[^0-9]/g, '');
+              return item.nop.toLowerCase().includes(q)
+                || (qDigits.length >= 3 && nopClean.includes(qDigits))
+                || item.keterangan.toLowerCase().includes(q);
             });
             if (nopsFiltered.length > 0) {
               wpsOut.push({ nama: wp.nama, nops: nopsFiltered });
@@ -1869,6 +2080,19 @@ function fmtDate(v) {
           if (wpsOut.length > 0) filteredGroups.push({ ...g, wpsOut, shownTotal: gt, shownTerkumpul: gc, shownDenda: gd });
         });
 
+        filteredGroups.sort((a, b) => {
+          const sa = Math.max(0, a.shownTotal - a.shownTerkumpul);
+          const sb = Math.max(0, b.shownTotal - b.shownTerkumpul);
+          if ((sa > 0) !== (sb > 0)) return sa > 0 ? -1 : 1;
+          return sb - sa;
+        });
+
+        const compBtn = document.getElementById('btn-toggle-compact');
+        if (compBtn) {
+          compBtn.className = state.compactMode
+            ? 'touch-btn inline-flex items-center justify-center gap-1 rounded-xl border border-emerald-600 bg-emerald-600 text-white px-3 py-2 text-xs font-bold whitespace-nowrap transition cursor-pointer'
+            : 'touch-btn inline-flex items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 whitespace-nowrap transition cursor-pointer';
+        }
         const pagEl = document.getElementById('penerima-pagination');
         const visibleGroups = filteredGroups.slice(0, state.visibleLimit);
         const remaining = Math.max(0, filteredGroups.length - visibleGroups.length);
@@ -1926,14 +2150,18 @@ function fmtDate(v) {
                     </div>
                   </div>
                   <div class="flex items-center gap-1.5 shrink-0">
+                    ${g.hp ? `
+                      <a href="tel:${escapeHtml(String(g.hp).replace(/[^0-9+]/g, ''))}" class="touch-btn w-10 h-10 sm:w-9 sm:h-9 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 flex items-center justify-center" title="Telepon ${escapeHtml(g.hp)}">
+                        <i data-lucide="phone" class="w-4 h-4"></i>
+                      </a>` : ''}
                     ${unpaidNops.length > 0 ? `
-                      <button type="button" data-action="wa-group" data-group="${escapeHtml(g.label)}" class="w-9 h-9 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 flex items-center justify-center cursor-pointer" title="Kirim WA">
+                      <button type="button" data-action="wa-group" data-group="${escapeHtml(g.label)}" class="touch-btn w-10 h-10 sm:w-9 sm:h-9 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 flex items-center justify-center cursor-pointer" title="Kirim WA">
                         <i data-lucide="message-circle" class="w-4 h-4"></i>
                       </button>` : ''}
-                    <button type="button" data-action="toggle-select-group" data-group="${escapeHtml(g.label)}" class="w-9 h-9 rounded-xl ${allSel ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600'} flex items-center justify-center cursor-pointer" title="Pilih Grup">
+                    <button type="button" data-action="toggle-select-group" data-group="${escapeHtml(g.label)}" class="touch-btn w-10 h-10 sm:w-9 sm:h-9 rounded-xl ${allSel ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600'} flex items-center justify-center cursor-pointer" title="Pilih Grup">
                       <i data-lucide="${allSel ? 'check-square' : 'square'}" class="w-4 h-4"></i>
                     </button>
-                    <button type="button" data-toggle-group="${escapeHtml(g.label)}" class="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center cursor-pointer">
+                    <button type="button" data-toggle-group="${escapeHtml(g.label)}" class="touch-btn w-10 h-10 sm:w-9 sm:h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center cursor-pointer">
                       <i data-lucide="${isExpanded ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4"></i>
                     </button>
                   </div>
@@ -1947,8 +2175,38 @@ function fmtDate(v) {
                       <div class="text-[11px] font-bold uppercase tracking-wide text-slate-500">WP: ${escapeHtml(wp.nama)}</div>
                       ${wp.nops.map(n => {
                         const checked = state.selectedNops.has(n.nop);
+                        const menuOpen = state.openMenuNop === n.nop;
+                        if (state.compactMode) {
+                          return `
+                            <div class="relative bg-white rounded-xl border ${checked ? 'border-emerald-500 ring-1 ring-emerald-500' : 'border-slate-200'} compact-sppt-row flex items-center justify-between gap-2">
+                              <div class="flex items-center gap-2 min-w-0 flex-1">
+                                <input type="checkbox" data-check-nop="${escapeHtml(n.nop)}" ${checked ? 'checked' : ''} class="w-4 h-4 accent-emerald-600 cursor-pointer shrink-0" />
+                                <div class="min-w-0">
+                                  <div class="font-mono text-[11px] font-bold text-slate-800 truncate">...${escapeHtml(n.nop.slice(-7))}</div>
+                                  <div class="text-[11px] font-semibold ${n.status === 'LUNAS' ? 'text-emerald-700' : 'text-slate-600'} tabular-nums">${formatRupiah(n.tagihan)}</div>
+                                </div>
+                              </div>
+                              <div class="flex items-center gap-1 shrink-0">
+                                ${n.status !== 'LUNAS' ? `
+                                  <button type="button" data-action="quick-lunas" data-nop="${escapeHtml(n.nop)}" class="touch-btn px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">Lunas</button>` : `
+                                  <button type="button" data-action="wa-receipt" data-nop="${escapeHtml(n.nop)}" class="touch-btn px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold cursor-pointer">Bukti WA</button>`}
+                                <button type="button" data-action="toggle-more" data-nop="${escapeHtml(n.nop)}" class="touch-btn w-9 h-9 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center cursor-pointer" title="Menu Lainnya">
+                                  <i data-lucide="more-vertical" class="w-4 h-4"></i>
+                                </button>
+                              </div>
+                              ${menuOpen ? `
+                                <div class="sppt-more-menu absolute right-2 top-full mt-1 z-30 w-44 rounded-xl bg-white border border-slate-200 shadow-xl py-1 text-xs font-semibold">
+                                  ${n.status !== 'LUNAS' ? `<button type="button" data-action="pay-one" data-nop="${escapeHtml(n.nop)}" class="w-full text-left px-3 py-2.5 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"><i data-lucide="banknote" class="w-3.5 h-3.5 text-emerald-600"></i> Input Cicilan / Metode</button>` : ''}
+                                  <button type="button" data-action="receipt" data-nop="${escapeHtml(n.nop)}" class="w-full text-left px-3 py-2.5 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"><i data-lucide="printer" class="w-3.5 h-3.5 text-slate-600"></i> Lihat Struk</button>
+                                  ${admin && n.dibayar > 0 && !n.setorBank ? `<button type="button" data-action="setor-one" data-nop="${escapeHtml(n.nop)}" class="w-full text-left px-3 py-2.5 hover:bg-amber-50 flex items-center gap-2 text-amber-700 cursor-pointer"><i data-lucide="building-2" class="w-3.5 h-3.5"></i> Setor Bank</button>` : ''}
+                                  <button type="button" data-action="open-peta-nop" data-nop="${escapeHtml(n.nop)}" class="w-full text-left px-3 py-2.5 hover:bg-slate-50 flex items-center gap-2 text-emerald-700 cursor-pointer"><i data-lucide="map" class="w-3.5 h-3.5"></i> Peta Objek Pajak</button>
+                                  <button type="button" data-action="edit-nop" data-nop="${escapeHtml(n.nop)}" class="w-full text-left px-3 py-2.5 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"><i data-lucide="pencil" class="w-3.5 h-3.5 text-slate-600"></i> Edit Data</button>
+                                  ${admin && n.dibayar > 0 ? `<button type="button" data-action="cancel-pay" data-nop="${escapeHtml(n.nop)}" class="w-full text-left px-3 py-2.5 hover:bg-rose-50 flex items-center gap-2 text-rose-600 cursor-pointer"><i data-lucide="undo-2" class="w-3.5 h-3.5"></i> Batal Bayar</button>` : ''}
+                                </div>` : ''}
+                            </div>`;
+                        }
                         return `
-                          <div class="bg-white rounded-xl border ${checked ? 'border-emerald-500 ring-1 ring-emerald-500' : 'border-slate-200'} p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                          <div class="relative bg-white rounded-xl border ${checked ? 'border-emerald-500 ring-1 ring-emerald-500' : 'border-slate-200'} p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                             <div class="flex items-start gap-2.5 min-w-0">
                               <input type="checkbox" data-check-nop="${escapeHtml(n.nop)}" ${checked ? 'checked' : ''} class="mt-0.5 w-4 h-4 accent-emerald-600 cursor-pointer shrink-0" />
                               <div class="min-w-0">
@@ -1956,8 +2214,8 @@ function fmtDate(v) {
                                   <span class="font-mono text-xs font-semibold text-slate-800">${escapeHtml(n.nop)}</span>
                                   ${getStatusBadge(n.status)}
                                 </div>
-                                <div class="flex flex-wrap gap-x-2.5 gap-y-0.5 text-[11px] text-slate-500 mt-1 tabular-nums">
-                                  <span>Tagihan: <strong class="text-slate-700">${formatRupiah(n.tagihan)}</strong></span>
+                                <div class="flex flex-wrap gap-x-2.5 gap-y-0.5 text-[11px] text-slate-600 mt-1 tabular-nums">
+                                  <span>Tagihan: <strong class="text-slate-900">${formatRupiah(n.tagihan)}</strong></span>
                                   <span>Dibayar: <strong class="${n.dibayar > 0 ? 'text-emerald-700' : ''}">${formatRupiah(n.dibayar)}</strong></span>
                                   ${n.isOverdue ? `<span class="text-rose-600 font-semibold">• Telat ${n.overdueMonths} bln (+${formatRupiah(n.denda)})</span>` : ''}
                                   ${n.setorBank ? `<span class="text-blue-600 font-semibold">• Setor ${escapeHtml(n.setorBank)}</span>` : ''}
@@ -1968,30 +2226,25 @@ function fmtDate(v) {
                             </div>
                             <div class="flex items-center gap-1.5 pl-6 sm:pl-0 shrink-0">
                               ${n.status !== 'LUNAS' ? `
-                                <button type="button" data-action="quick-lunas" data-nop="${escapeHtml(n.nop)}" title="Bayar Pas Lunas 1x Klik (Tunai)" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold cursor-pointer">
-                                  <i data-lucide="check" class="w-3.5 h-3.5"></i> Lunas
-                                </button>
-                                <button type="button" data-action="pay-one" data-nop="${escapeHtml(n.nop)}" title="Input Cicilan / Metode Lain" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-semibold cursor-pointer">
-                                  <i data-lucide="banknote" class="w-3.5 h-3.5"></i> Bayar
+                                <button type="button" data-action="quick-lunas" data-nop="${escapeHtml(n.nop)}" title="Bayar Pas Lunas 1x Klik (Tunai)" class="touch-btn flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">
+                                  <i data-lucide="check" class="w-4 h-4"></i> Lunas
                                 </button>` : `
-                                <button type="button" data-action="receipt" data-nop="${escapeHtml(n.nop)}" class="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold cursor-pointer">
-                                  <i data-lucide="printer" class="w-3.5 h-3.5"></i> Struk
+                                <button type="button" data-action="wa-receipt" data-nop="${escapeHtml(n.nop)}" title="Kirim Bukti Bayar ke WA" class="touch-btn flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold cursor-pointer">
+                                  <i data-lucide="send" class="w-3.5 h-3.5"></i> Bukti WA
                                 </button>`}
-                              ${admin && n.dibayar > 0 && !n.setorBank ? `
-                                <button type="button" data-action="setor-one" data-nop="${escapeHtml(n.nop)}" class="p-2 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 cursor-pointer" title="Setor Bank">
-                                  <i data-lucide="building-2" class="w-3.5 h-3.5"></i>
-                                </button>` : ''}
-                              <button type="button" data-action="open-peta-nop" data-nop="${escapeHtml(n.nop)}" class="p-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 cursor-pointer" title="Lihat Peta Objek Pajak (PDF)">
-                                <i data-lucide="map" class="w-3.5 h-3.5"></i>
+                              <button type="button" data-action="toggle-more" data-nop="${escapeHtml(n.nop)}" class="touch-btn w-11 h-11 sm:w-9 sm:h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center cursor-pointer" title="Aksi Lainnya">
+                                <i data-lucide="more-vertical" class="w-4 h-4"></i>
                               </button>
-                              <button type="button" data-action="edit-nop" data-nop="${escapeHtml(n.nop)}" class="p-2 rounded-lg bg-slate-100 text-slate-600 cursor-pointer" title="Edit">
-                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                              </button>
-                              ${admin && n.dibayar > 0 ? `
-                                <button type="button" data-action="cancel-pay" data-nop="${escapeHtml(n.nop)}" class="p-2 rounded-lg bg-rose-50 text-rose-600 cursor-pointer" title="Batal Bayar">
-                                  <i data-lucide="undo-2" class="w-3.5 h-3.5"></i>
-                                </button>` : ''}
                             </div>
+                            ${menuOpen ? `
+                              <div class="sppt-more-menu absolute right-3 top-full -mt-1 z-30 w-48 rounded-xl bg-white border border-slate-200 shadow-xl py-1 text-xs font-semibold">
+                                ${n.status !== 'LUNAS' ? `<button type="button" data-action="pay-one" data-nop="${escapeHtml(n.nop)}" class="w-full text-left px-3 py-2.5 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"><i data-lucide="banknote" class="w-4 h-4 text-emerald-600"></i> Input Cicilan / Metode</button>` : ''}
+                                <button type="button" data-action="receipt" data-nop="${escapeHtml(n.nop)}" class="w-full text-left px-3 py-2.5 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"><i data-lucide="printer" class="w-4 h-4 text-slate-600"></i> Lihat / Cetak Struk</button>
+                                ${admin && n.dibayar > 0 && !n.setorBank ? `<button type="button" data-action="setor-one" data-nop="${escapeHtml(n.nop)}" class="w-full text-left px-3 py-2.5 hover:bg-amber-50 flex items-center gap-2 text-amber-700 cursor-pointer"><i data-lucide="building-2" class="w-4 h-4"></i> Setor Bank</button>` : ''}
+                                <button type="button" data-action="open-peta-nop" data-nop="${escapeHtml(n.nop)}" class="w-full text-left px-3 py-2.5 hover:bg-slate-50 flex items-center gap-2 text-emerald-700 cursor-pointer"><i data-lucide="map" class="w-4 h-4"></i> Peta Objek Pajak</button>
+                                <button type="button" data-action="edit-nop" data-nop="${escapeHtml(n.nop)}" class="w-full text-left px-3 py-2.5 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"><i data-lucide="pencil" class="w-4 h-4 text-slate-600"></i> Edit Data</button>
+                                ${admin && n.dibayar > 0 ? `<button type="button" data-action="cancel-pay" data-nop="${escapeHtml(n.nop)}" class="w-full text-left px-3 py-2.5 hover:bg-rose-50 flex items-center gap-2 text-rose-600 cursor-pointer"><i data-lucide="undo-2" class="w-4 h-4"></i> Batal Bayar</button>` : ''}
+                              </div>` : ''}
                           </div>`;
                       }).join('')}
                     </div>`).join('')}
@@ -2298,7 +2551,7 @@ function fmtDate(v) {
               </div>
               <div class="flex items-center gap-2">
                 <span class="text-xs font-semibold text-slate-500">Rp</span>
-                <input type="number" min="0" step="1000" value="${sisa}" data-pay-input="${escapeHtml(item.nop)}"
+                <input type="number" inputmode="numeric" min="0" step="1000" value="${sisa}" data-pay-input="${escapeHtml(item.nop)}"
                   class="pay-nominal-input flex-1 rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
                 <button type="button" data-fill-full="${escapeHtml(item.nop)}" data-full-amt="${sisa}" class="px-2.5 py-2 rounded-lg bg-emerald-100 text-emerald-800 text-[11px] font-bold cursor-pointer">Pas</button>
               </div>
@@ -2716,6 +2969,88 @@ function fmtDate(v) {
         });
 
         // Search & Filter
+        // Compact Mode Toggle
+        const btnCompact = document.getElementById('btn-toggle-compact');
+        if (btnCompact) {
+          btnCompact.addEventListener('click', () => {
+            state.compactMode = !state.compactMode;
+            try { localStorage.setItem('pbb_compact_mode', state.compactMode ? '1' : '0'); } catch (e) {}
+            renderTagihan();
+          });
+        }
+        // Recent 5 Paid shortcut click -> filter search to that NOP
+        const recentEl = document.getElementById('recent-paid-list');
+        if (recentEl) {
+          recentEl.addEventListener('click', e => {
+            const btn = e.target.closest('[data-recent-nop]');
+            if (!btn) return;
+            const nop = btn.dataset.recentNop;
+            const sBox = document.getElementById('search-input');
+            sBox.value = nop;
+            state.search = nop;
+            state.filterStatus = 'ALL';
+            document.getElementById('btn-clear-search').classList.remove('hidden');
+            renderTagihan();
+          });
+        }
+        // Offline queue badge click -> retry sync immediately
+        const offBadge = document.getElementById('offline-queue-badge');
+        if (offBadge) {
+          offBadge.addEventListener('click', () => {
+            if (!state.db.settings.syncUrl) return showToast('Atur URL Google Sheets di tab Pengaturan.', 'warning');
+            pushToSheets(false);
+          });
+        }
+        // Auto-flush offline queue when device comes back online
+        window.addEventListener('online', () => {
+          if (state.pendingSyncCount > 0 && state.db.settings.syncUrl) {
+            showToast('Koneksi kembali — mengirim antrean offline...', 'info');
+            pushToSheets(true);
+          }
+        });
+        // Close ⋮ menu on outside click
+        document.addEventListener('click', e => {
+          if (state.openMenuNop && !e.target.closest('[data-action="toggle-more"]') && !e.target.closest('.sppt-more-menu')) {
+            state.openMenuNop = null;
+            renderTagihan();
+          }
+        });
+        // Scroll-to-Top FAB
+        const btnTop = document.getElementById('btn-scroll-top');
+        if (btnTop) {
+          window.addEventListener('scroll', () => {
+            btnTop.classList.toggle('hidden', window.scrollY < 320);
+          }, { passive: true });
+          btnTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+        }
+        // Pull-to-Refresh gesture (mobile)
+        (() => {
+          let startY = 0, pulling = false;
+          const ptr = document.getElementById('ptr-indicator');
+          const ptrTxt = document.getElementById('ptr-text');
+          window.addEventListener('touchstart', e => {
+            if (window.scrollY === 0 && e.touches.length === 1 && !document.querySelector('.fixed.inset-0:not(.hidden)')) {
+              startY = e.touches[0].clientY; pulling = true;
+            }
+          }, { passive: true });
+          window.addEventListener('touchmove', e => {
+            if (!pulling || !ptr) return;
+            const dy = e.touches[0].clientY - startY;
+            if (dy > 55 && window.scrollY === 0) {
+              ptr.classList.add('show');
+              ptrTxt.textContent = dy > 95 ? 'Lepas untuk sinkron Sheets...' : 'Tarik ke bawah untuk refresh...';
+            }
+          }, { passive: true });
+          window.addEventListener('touchend', e => {
+            if (!pulling || !ptr) return;
+            const dy = (e.changedTouches && e.changedTouches[0]) ? (e.changedTouches[0].clientY - startY) : 0;
+            pulling = false;
+            ptr.classList.remove('show');
+            if (dy > 95 && window.scrollY === 0 && state.db.settings.syncUrl) {
+              pullFromSheets(false);
+            }
+          }, { passive: true });
+        })();
         const sIn = document.getElementById('search-input'), cBtn = document.getElementById('btn-clear-search');
         sIn.addEventListener('input', e => { state.search = e.target.value; state.visibleLimit = 40; cBtn.classList.toggle('hidden', !state.search); renderTagihan(); });
         cBtn.addEventListener('click', () => { sIn.value = ''; state.search = ''; cBtn.classList.add('hidden'); renderTagihan(); });
@@ -2746,9 +3081,17 @@ function fmtDate(v) {
             const allSel = nops.every(n => state.selectedNops.has(n));
             nops.forEach(n => allSel ? state.selectedNops.delete(n) : state.selectedNops.add(n));
             renderTagihan();
+          } else if (a === 'toggle-more') {
+            state.openMenuNop = state.openMenuNop === act.dataset.nop ? null : act.dataset.nop;
+            renderTagihan();
+          } else if (a === 'wa-receipt') {
+            state.openMenuNop = null;
+            sendWaReceiptForNop(act.dataset.nop);
           } else if (a === 'quick-lunas') {
+            state.openMenuNop = null;
             const row = getActiveYearRows().find(r => String(r.nop).trim() === act.dataset.nop);
             if (!row) return;
+            const prev = { dibayar: row.dibayar, status: row.status, tanggal: row.tanggal, pembayar: row.pembayar };
             const tag = bersihkanAngka(row.tagihan);
             const eff = getEffectiveDibayar(row);
             const sisa = Math.max(0, tag - eff);
@@ -2756,14 +3099,26 @@ function fmtDate(v) {
             row.status = 'LUNAS';
             row.tanggal = formatToday();
             row.pembayar = isAdmin() ? 'TUNAI' : `TUNAI - ${getCurrentUser().name}`;
+            addRecentPaid(row.nop, row.wp, sisa || tag);
             saveDatabase(true);
-            showToast(`Lunas dicatat: ${row.nop} (${formatRupiah(sisa || tag)})`);
+            showToast(`Lunas: ${row.wp} (${formatRupiah(sisa || tag)})`, 'success', {
+              duration: 5500,
+              actions: [
+                { label: 'Kirim Bukti', onClick: () => sendWaReceiptForNop(row.nop) },
+                { label: 'Batalkan', onClick: () => {
+                  row.dibayar = prev.dibayar; row.status = prev.status; row.tanggal = prev.tanggal; row.pembayar = prev.pembayar;
+                  state.recentPaid = state.recentPaid.filter(x => x.nop !== String(row.nop).trim());
+                  try { localStorage.setItem('pbb_recent_paid', JSON.stringify(state.recentPaid)); } catch (e) {}
+                  saveDatabase(true); renderAll(); showToast('Pembayaran dibatalkan.', 'info');
+                }}
+              ]
+            });
             renderAll();
-          } else if (a === 'pay-one') openPayModal([act.dataset.nop]);
-          else if (a === 'setor-one') executeSetorBank([act.dataset.nop]);
-          else if (a === 'open-peta-nop') openPetaModal(act.dataset.nop);
-          else if (a === 'edit-nop') openEditModal(act.dataset.nop, false);
-          else if (a === 'receipt') openReceiptModal(act.dataset.nop);
+          } else if (a === 'pay-one') { state.openMenuNop = null; openPayModal([act.dataset.nop]); }
+          else if (a === 'setor-one') { state.openMenuNop = null; executeSetorBank([act.dataset.nop]); }
+          else if (a === 'open-peta-nop') { state.openMenuNop = null; openPetaModal(act.dataset.nop); }
+          else if (a === 'edit-nop') { state.openMenuNop = null; openEditModal(act.dataset.nop, false); }
+          else if (a === 'receipt') { state.openMenuNop = null; openReceiptModal(act.dataset.nop); }
           else if (a === 'cancel-pay') {
             askConfirm('Batalkan Pembayaran?', `Reset pembayaran & Setor Bank untuk NOP ${act.dataset.nop}?`, () => executeBatalBayar(act.dataset.nop));
           }
@@ -2908,19 +3263,54 @@ function fmtDate(v) {
             const h = hInfo.headers, iNop = h.indexOf('NOP'), iWp = h.findIndex(x => x.includes('NAMA WP') || x === 'WP');
             const iTag = cariKolomUang(h, iWp), iSt = h.indexOf('STATUS'), iTgl = h.indexOf('TGL/BLN'), iByr = h.indexOf('BAYAR'), iDib = h.indexOf('DIBAYAR'), iKet = h.indexOf('KETERANGAN'), iWa = h.indexOf('JUMLAH WA'), iSet = h.indexOf('SETOR BANK');
             const rows = [];
+            let autoPaidFromNote = 0;
+            // Deteksi kolom catatan bayar/setor tanpa header (contoh: kolom N pada pbb update.xlsx: "st 1 (3/6/26", "OL", "13/7/26")
+            const hasExplicitStatus = (iSt !== -1 || iDib !== -1);
+            const extraNoteIdx = (!hasExplicitStatus && h.length >= 14) ? 13 : -1;
+
+            function parseNoteDate(txt) {
+              const m = String(txt || '').match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
+              if (!m) return '';
+              const dd = String(m[1]).padStart(2, '0');
+              const mm = String(m[2]).padStart(2, '0');
+              const yy = m[3].length === 2 ? '20' + m[3] : m[3];
+              return `${dd}/${mm}/${yy}`;
+            }
+
             for (let i = hInfo.index + 1; i < matrix.length; i++) {
               const r = matrix[i], nop = String((r && r[iNop]) ?? '').trim();
               if (!nop) continue;
-              const tag = iTag !== -1 ? bersihkanAngka(r[iTag]) : 0, dib = iDib !== -1 ? bersihkanAngka(r[iDib]) : 0;
+              const tag = iTag !== -1 ? bersihkanAngka(r[iTag]) : 0;
+              let dib = iDib !== -1 ? bersihkanAngka(r[iDib]) : 0;
+              let status = iSt !== -1 && r[iSt] ? String(r[iSt]).toUpperCase().trim() : (dib >= tag && tag > 0 ? 'LUNAS' : (dib > 0 ? 'DICICIL' : 'BELUM LUNAS'));
+              let tanggal = iTgl !== -1 ? (normalizeDateValue(r[iTgl]) || '-') : '-';
+              let pembayar = iByr !== -1 ? (String(r[iByr] || '').trim() || '-') : '-';
+              let keterangan = iKet !== -1 ? String(r[iKet] || '').toUpperCase().trim() : '';
+              let setorBank = iSet !== -1 ? normalizeDateValue(r[iSet]).toUpperCase() : '';
+
+              // Baca otomatis catatan setor / OL / tanggal dari kolom ekstra (mis. kolom N)
+              if (extraNoteIdx !== -1 && r[extraNoteIdx] !== undefined && r[extraNoteIdx] !== null) {
+                const rawNote = String(r[extraNoteIdx]).trim();
+                if (rawNote) {
+                  const up = rawNote.toUpperCase();
+                  const isPaidNote = up.startsWith('ST') || up.includes('OL') || /\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}/.test(up);
+                  if (isPaidNote) {
+                    const dt = parseNoteDate(rawNote);
+                    status = 'LUNAS';
+                    dib = tag;
+                    if (dt) tanggal = dt;
+                    pembayar = up.includes('OL') ? 'TRANSFER' : 'TUNAI';
+                    if (up.startsWith('ST')) setorBank = dt || up;
+                    keterangan = keterangan ? `${keterangan} | ${up}` : up;
+                    autoPaidFromNote++;
+                  }
+                }
+              }
+
               rows.push({
                 nop, wp: iWp !== -1 && r[iWp] ? String(r[iWp]).trim().toUpperCase() : 'WP KOSONG',
-                tagihan: tag, dibayar: dib,
-                status: iSt !== -1 && r[iSt] ? String(r[iSt]).toUpperCase().trim() : (dib >= tag && tag > 0 ? 'LUNAS' : (dib > 0 ? 'DICICIL' : 'BELUM LUNAS')),
-                tanggal: iTgl !== -1 ? (normalizeDateValue(r[iTgl]) || '-') : '-',
-                pembayar: iByr !== -1 ? (String(r[iByr] || '').trim() || '-') : '-',
-                keterangan: iKet !== -1 ? String(r[iKet] || '').toUpperCase().trim() : '',
-                jumlahWa: iWa !== -1 ? bersihkanAngka(r[iWa]) : 0,
-                setorBank: iSet !== -1 ? normalizeDateValue(r[iSet]).toUpperCase() : ''
+                tagihan: tag, dibayar: dib, status, tanggal, pembayar, keterangan,
+                jumlahWa: iWa !== -1 ? bersihkanAngka(r[iWa]) : 0, setorBank
               });
             }
             state.pendingYearImport = rows;
@@ -2929,7 +3319,7 @@ function fmtDate(v) {
             prev.classList.remove('hidden');
             const hasSyncUrl = !!(state.db.settings.syncUrl || '').trim();
             prev.innerHTML = `
-              <div class="text-xs font-bold text-slate-800">${rows.length} baris SPPT siap diimport</div>
+              <div class="text-xs font-bold text-slate-800">${rows.length} baris SPPT siap diimport${autoPaidFromNote > 0 ? ` <span class="text-emerald-700">(${autoPaidFromNote} terdeteksi LUNAS)</span>` : ''}</div>
               <label class="flex items-center gap-2 text-[11px] text-slate-700 cursor-pointer"><input id="chk-year-push" type="checkbox" ${hasSyncUrl ? 'checked' : ''} class="accent-emerald-600" /> <span>Langsung <strong>Kirim ke Google Sheets</strong> setelah import</span></label>
               <button id="btn-apply-yr" type="button" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">Terapkan Import</button>`;
             document.getElementById('btn-apply-yr').addEventListener('click', () => {
@@ -2943,19 +3333,28 @@ function fmtDate(v) {
                 state.pendingYearImport.forEach(nr => {
                   const old = map[nr.nop];
                   if (old) {
-                    const keep = nr.dibayar > 0 ? nr.dibayar : old.dibayar;
-                    map[nr.nop] = {
-                      ...old,
-                      wp: nr.wp || old.wp,
-                      tagihan: nr.tagihan,
-                      dibayar: keep,
-                      status: keep >= nr.tagihan && nr.tagihan > 0 ? 'LUNAS' : (keep > 0 ? 'DICICIL' : 'BELUM LUNAS'),
-                      tanggal: nr.tanggal !== '-' ? nr.tanggal : old.tanggal,
-                      pembayar: nr.pembayar !== '-' ? nr.pembayar : old.pembayar,
-                      keterangan: nr.keterangan || old.keterangan,
-                      jumlahWa: Math.max(old.jumlahWa || 0, nr.jumlahWa || 0),
-                      setorBank: nr.setorBank || old.setorBank
-                    };
+                    const oldHasPayment = old.status === 'LUNAS' || (old.tanggal && old.tanggal !== '-');
+                    if (oldHasPayment) {
+                      map[nr.nop] = {
+                        ...old,
+                        wp: nr.wp || old.wp,
+                        jumlahWa: Math.max(old.jumlahWa || 0, nr.jumlahWa || 0)
+                      };
+                    } else {
+                      const keep = nr.dibayar > 0 ? nr.dibayar : old.dibayar;
+                      map[nr.nop] = {
+                        ...old,
+                        wp: nr.wp || old.wp,
+                        tagihan: nr.tagihan,
+                        dibayar: keep,
+                        status: keep >= nr.tagihan && nr.tagihan > 0 ? 'LUNAS' : (keep > 0 ? 'DICICIL' : 'BELUM LUNAS'),
+                        tanggal: nr.tanggal !== '-' ? nr.tanggal : old.tanggal,
+                        pembayar: nr.pembayar !== '-' ? nr.pembayar : old.pembayar,
+                        keterangan: nr.keterangan || old.keterangan,
+                        jumlahWa: Math.max(old.jumlahWa || 0, nr.jumlahWa || 0),
+                        setorBank: nr.setorBank || old.setorBank
+                      };
+                    }
                   } else map[nr.nop] = nr;
                 });
                 state.db.yearlyData[target] = Object.values(map);
@@ -2963,7 +3362,7 @@ function fmtDate(v) {
               const doPush = document.getElementById('chk-year-push').checked;
               state.db.currentYear = target; saveDatabase(false); prev.classList.add('hidden'); e.target.value = '';
               if (doPush && (state.db.settings.syncUrl || '').trim()) pushToSheets(false);
-              else showToast(`Import ${target} berhasil (${state.pendingYearImport.length} SPPT)!`);
+              else showToast(`Import ${target} berhasil (${state.pendingYearImport.length} SPPT, riwayat bayar lama aman)!`);
               state.activeTab = 'tagihan'; renderAll();
             });
           });
@@ -3154,15 +3553,11 @@ function fmtDate(v) {
 
       bindEvents();
       renderAll();
+      // Tarik data terbaru otomatis dari Google Sheets saat aplikasi dibuka
+      if ((state.db.settings.syncUrl || '').trim() && navigator.onLine !== false) {
+        pullFromSheets(true);
+      }
     })();
-  </script>
-
-  <script>
-    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
-    }
   </script>
 </body>
 </html>
