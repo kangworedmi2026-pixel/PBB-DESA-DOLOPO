@@ -2313,34 +2313,34 @@ function fmtDate(v) {
                       ${sisa > 0 ? `Sisa ${formatRupiah(sisa)}${g.shownDenda > 0 ? ` (+${formatRupiah(g.shownDenda)})` : ''}` : 'LUNAS'}
                     </div>
                   </div>
-                  <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" data-action="edit-group-hp" data-group="${escapeHtml(g.label)}" class="touch-btn inline-flex items-center justify-center gap-1 px-2.5 h-10 sm:h-9 rounded-xl ${g.hp ? 'bg-slate-100 hover:bg-slate-200 text-slate-700' : 'bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200'} text-[11px] font-bold cursor-pointer whitespace-nowrap" title="${g.hp ? 'Ubah No HP Penerima' : 'Tambah No HP Penerima'}">
-                      <i data-lucide="${g.hp ? 'pencil' : 'phone-call'}" class="w-3.5 h-3.5"></i>
-                      <span>${g.hp ? 'HP' : '+ HP'}</span>
-                    </button>
-                    ${g.hp ? `
-                      <a href="tel:${escapeHtml(String(g.hp).replace(/[^0-9+]/g, ''))}" class="touch-btn w-10 h-10 sm:w-9 sm:h-9 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 flex items-center justify-center" title="Telepon ${escapeHtml(g.hp)}">
-                        <i data-lucide="phone" class="w-4 h-4"></i>
-                      </a>` : ''}
-                    <button type="button" data-action="print-group" data-group="${escapeHtml(g.label)}" class="touch-btn w-10 h-10 sm:w-9 sm:h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center cursor-pointer" title="Cetak Gabungan SPPT Penerima Ini">
-                      <i data-lucide="printer" class="w-4 h-4"></i>
-                    </button>
-                    ${unpaidNops.length > 0 ? `
-                      <button type="button" data-action="wa-group" data-group="${escapeHtml(g.label)}" class="touch-btn w-10 h-10 sm:w-9 sm:h-9 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 flex items-center justify-center cursor-pointer" title="Kirim WA">
-                        <i data-lucide="message-circle" class="w-4 h-4"></i>
-                      </button>` : ''}
-                    <button type="button" data-action="toggle-select-group" data-group="${escapeHtml(g.label)}" class="touch-btn w-10 h-10 sm:w-9 sm:h-9 rounded-xl ${allSel ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600'} flex items-center justify-center cursor-pointer" title="Pilih Grup">
-                      <i data-lucide="${allSel ? 'check-square' : 'square'}" class="w-4 h-4"></i>
-                    </button>
-                    <button type="button" data-toggle-group="${escapeHtml(g.label)}" class="touch-btn w-10 h-10 sm:w-9 sm:h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center cursor-pointer">
-                      <i data-lucide="${isExpanded ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4"></i>
-                    </button>
-                  </div>
+                  <button type="button" data-toggle-group="${escapeHtml(g.label)}" class="touch-btn w-10 h-10 sm:w-9 sm:h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center cursor-pointer shrink-0" title="${isExpanded ? 'Tutup' : 'Buka Rincian & Tombol'}">
+                    <i data-lucide="${isExpanded ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4"></i>
+                  </button>
                 </div>
               </div>
 
               ${isExpanded ? `
-                <div class="border-t border-slate-100 bg-slate-50/70 divide-y divide-slate-200/70">
+                <div class="border-t border-slate-100 bg-slate-50/80 divide-y divide-slate-200/70">
+                  <div class="px-3 py-2 sm:px-4 flex flex-wrap items-center gap-1.5 bg-white/70">
+                    <button type="button" data-action="edit-group-hp" data-group="${escapeHtml(g.label)}" class="touch-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl ${g.hp ? 'bg-slate-100 hover:bg-slate-200 text-slate-700' : 'bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200'} text-xs font-bold cursor-pointer">
+                      <i data-lucide="${g.hp ? 'pencil' : 'phone-call'}" class="w-3.5 h-3.5"></i>
+                      <span>${g.hp ? 'Ubah HP' : '+ No HP'}</span>
+                    </button>
+                    ${g.hp ? `
+                      <a href="tel:${escapeHtml(String(g.hp).replace(/[^0-9+]/g, ''))}" class="touch-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold">
+                        <i data-lucide="phone" class="w-3.5 h-3.5"></i> Telepon
+                      </a>` : ''}
+                    ${unpaidNops.length > 0 ? `
+                      <button type="button" data-action="wa-group" data-group="${escapeHtml(g.label)}" class="touch-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold cursor-pointer">
+                        <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WA
+                      </button>` : ''}
+                    <button type="button" data-action="print-group" data-group="${escapeHtml(g.label)}" class="touch-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">
+                      <i data-lucide="printer" class="w-3.5 h-3.5"></i> Cetak
+                    </button>
+                    <button type="button" data-action="toggle-select-group" data-group="${escapeHtml(g.label)}" class="touch-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl ${allSel ? 'bg-slate-900 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'} text-xs font-semibold cursor-pointer">
+                      <i data-lucide="${allSel ? 'check-square' : 'square'}" class="w-3.5 h-3.5"></i> ${allSel ? 'Batal Pilih' : 'Pilih'}
+                    </button>
+                  </div>
                   ${g.wpsOut.map(wp => `
                     <div class="p-3 sm:px-4 space-y-2">
                       <div class="text-[11px] font-bold uppercase tracking-wide text-slate-500">WP: ${escapeHtml(wp.nama)}</div>
