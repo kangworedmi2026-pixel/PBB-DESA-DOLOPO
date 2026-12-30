@@ -386,7 +386,7 @@
         </div>
       </div>
 
-      <div id="penerima-list" class="space-y-2.5 sm:space-y-3"></div>
+      <div id="penerima-list" class="space-y-1.5 sm:space-y-2"></div>
       <div id="penerima-pagination" class="hidden pt-1 flex items-center justify-center gap-2"></div>
     </section>
 
@@ -2287,41 +2287,40 @@ function fmtDate(v) {
           const hasOverdue = allNops.some(n => n.isOverdue);
 
           return `
-            <div class="penerima-card bg-white rounded-2xl border border-l-4 ${g.isUnknown ? 'border-amber-300 border-l-amber-500' : (hasOverdue ? 'border-rose-200 border-l-rose-500' : (sisa === 0 ? 'border-emerald-200 border-l-emerald-500' : 'border-slate-200/80 border-l-slate-400'))} overflow-hidden">
-              <div class="p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                <div class="flex items-start gap-2.5 min-w-0 flex-1 cursor-pointer" data-toggle-group="${escapeHtml(g.label)}">
-                  <div class="w-9 h-9 rounded-xl ${g.isUnknown ? 'bg-amber-100 text-amber-700' : (sisa === 0 ? 'bg-emerald-100 text-emerald-700' : (hasOverdue ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-600'))} flex items-center justify-center shrink-0 font-bold text-[11px]">
-                    ${g.isUnknown ? '!' : `RT ${escapeHtml(g.rt)}`}
+            <div class="penerima-card bg-white rounded-xl border border-l-[3px] ${g.isUnknown ? 'border-amber-300 border-l-amber-500' : (hasOverdue ? 'border-rose-200 border-l-rose-500' : (sisa === 0 ? 'border-emerald-200 border-l-emerald-500' : 'border-slate-200/80 border-l-slate-400'))} overflow-hidden">
+              <div class="px-2.5 py-2 sm:px-3.5 sm:py-2.5 flex items-center justify-between gap-2 cursor-pointer" data-toggle-group="${escapeHtml(g.label)}">
+                <div class="flex items-center gap-2 min-w-0 flex-1">
+                  <div class="w-8 h-8 rounded-lg ${g.isUnknown ? 'bg-amber-100 text-amber-700' : (sisa === 0 ? 'bg-emerald-100 text-emerald-700' : (hasOverdue ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-600'))} flex items-center justify-center shrink-0 font-extrabold text-[10px]">
+                    ${g.isUnknown ? '!' : `${escapeHtml(g.rt)}`}
                   </div>
                   <div class="min-w-0 flex-1">
-                    <div class="flex flex-wrap items-center gap-1">
-                      <h3 class="text-sm font-bold text-slate-900 truncate">${escapeHtml(g.nama)}</h3>
-                      <span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600">${allNops.length} SPPT</span>
-                      ${hasOverdue ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">TELAT</span>' : ''}
-                      ${maxWa > 0 ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 text-blue-700">WA ${maxWa}x</span>` : ''}
+                    <div class="flex items-center gap-1 min-w-0">
+                      <h3 class="text-[13px] font-bold text-slate-900 truncate leading-tight">${escapeHtml(g.nama)}</h3>
+                      <span class="shrink-0 px-1 py-0 rounded text-[9px] font-bold bg-slate-100 text-slate-600">${allNops.length}</span>
+                      ${hasOverdue ? '<span class="shrink-0 px-1 py-0 rounded text-[9px] font-bold bg-rose-100 text-rose-700">TELAT</span>' : ''}
                     </div>
-                    <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500 mt-0.5">
-                      <span class="truncate">${g.hp ? escapeHtml(g.hp) : 'No HP kosong'}${g.catatan ? ` • ${escapeHtml(g.catatan)}` : ''}</span>
+                    <div class="text-[10px] text-slate-500 truncate leading-tight mt-0.5">
+                      RT ${escapeHtml(g.rt)} · ${g.hp ? escapeHtml(g.hp) : 'No HP kosong'}${g.catatan ? ` · ${escapeHtml(g.catatan)}` : ''}${maxWa > 0 ? ` · WA ${maxWa}x` : ''}
                     </div>
                   </div>
                 </div>
 
-                <div class="flex items-center justify-between sm:justify-end gap-2 pl-11 sm:pl-0">
-                  <div class="text-left sm:text-right tabular-nums">
-                    <div class="text-xs sm:text-sm font-bold text-slate-900">${formatRupiah(g.shownTotal)}</div>
-                    <div class="text-[10px] sm:text-[11px] font-semibold ${sisa > 0 ? 'text-rose-600' : 'text-emerald-600'}">
-                      ${sisa > 0 ? `Sisa ${formatRupiah(sisa)}${g.shownDenda > 0 ? ` (+${formatRupiah(g.shownDenda)})` : ''}` : 'LUNAS'}
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <div class="text-right tabular-nums leading-tight">
+                    <div class="text-xs font-bold text-slate-900">${formatRupiah(g.shownTotal)}</div>
+                    <div class="text-[10px] font-semibold ${sisa > 0 ? 'text-rose-600' : 'text-emerald-600'}">
+                      ${sisa > 0 ? `Sisa ${formatRupiah(sisa)}` : 'LUNAS'}
                     </div>
                   </div>
-                  <button type="button" data-toggle-group="${escapeHtml(g.label)}" class="touch-btn w-10 h-10 sm:w-9 sm:h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center cursor-pointer shrink-0" title="${isExpanded ? 'Tutup' : 'Buka Rincian & Tombol'}">
-                    <i data-lucide="${isExpanded ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4"></i>
-                  </button>
+                  <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-500 flex items-center justify-center shrink-0">
+                    <i data-lucide="${isExpanded ? 'chevron-up' : 'chevron-down'}" class="w-3.5 h-3.5"></i>
+                  </span>
                 </div>
               </div>
 
               ${isExpanded ? `
                 <div class="border-t border-slate-100 bg-slate-50/80 divide-y divide-slate-200/70">
-                  <div class="px-3 py-2 sm:px-4 flex flex-wrap items-center gap-1.5 bg-white/70">
+                  <div class="px-2.5 py-1.5 sm:px-3.5 flex flex-wrap items-center gap-1 bg-white/80">
                     <button type="button" data-action="edit-group-hp" data-group="${escapeHtml(g.label)}" class="touch-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl ${g.hp ? 'bg-slate-100 hover:bg-slate-200 text-slate-700' : 'bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200'} text-xs font-bold cursor-pointer">
                       <i data-lucide="${g.hp ? 'pencil' : 'phone-call'}" class="w-3.5 h-3.5"></i>
                       <span>${g.hp ? 'Ubah HP' : '+ No HP'}</span>
@@ -2342,7 +2341,7 @@ function fmtDate(v) {
                     </button>
                   </div>
                   ${g.wpsOut.map(wp => `
-                    <div class="p-3 sm:px-4 space-y-2">
+                    <div class="px-2.5 py-2 sm:px-3.5 space-y-1.5">
                       <div class="text-[11px] font-bold uppercase tracking-wide text-slate-500">WP: ${escapeHtml(wp.nama)}</div>
                       ${wp.nops.map(n => {
                         const checked = state.selectedNops.has(n.nop);
@@ -2381,7 +2380,7 @@ function fmtDate(v) {
                             </div>`;
                         }
                         return `
-                          <div class="bg-white rounded-xl border ${checked ? 'border-emerald-500 ring-1 ring-emerald-500' : (menuOpen ? 'border-emerald-400 shadow-sm' : 'border-slate-200')} p-3 transition">
+                          <div class="bg-white rounded-xl border ${checked ? 'border-emerald-500 ring-1 ring-emerald-500' : (menuOpen ? 'border-emerald-400 shadow-sm' : 'border-slate-200')} px-2.5 py-2 transition">
                             <div class="flex items-start justify-between gap-2.5 cursor-pointer" data-action="toggle-more" data-nop="${escapeHtml(n.nop)}">
                               <div class="flex items-start gap-2.5 min-w-0 flex-1">
                                 <input type="checkbox" data-check-nop="${escapeHtml(n.nop)}" ${checked ? 'checked' : ''} class="mt-0.5 w-4 h-4 accent-emerald-600 cursor-pointer shrink-0" />
