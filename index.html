@@ -171,6 +171,39 @@
       height: 100dvh !important;
       border-radius: 0 !important;
     }
+
+    /* === SEABANK-STYLE EMERALD HOME === */
+    .emerald-hero {
+      background: linear-gradient(135deg, #065f46 0%, #059669 55%, #10b981 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .emerald-hero::before {
+      content: '';
+      position: absolute;
+      right: -46px;
+      top: -54px;
+      width: 210px;
+      height: 210px;
+      border-radius: 9999px;
+      border: 26px solid rgba(255, 255, 255, 0.08);
+      pointer-events: none;
+    }
+    .emerald-hero::after {
+      content: '';
+      position: absolute;
+      right: 28px;
+      bottom: -80px;
+      width: 170px;
+      height: 170px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.06);
+      pointer-events: none;
+    }
+    .dark .shortcut-grid-card, .dark .rt-deal-wrap, .dark .rt-mini-card {
+      background-color: #1e293b !important;
+      border-color: #334155 !important;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col overflow-x-hidden">
@@ -226,7 +259,8 @@
 
     <!-- Desktop Navigation Tabs -->
     <div class="hidden md:flex max-w-7xl mx-auto px-6 items-center gap-1 border-t border-slate-100">
-      <button type="button" data-tab="tagihan" class="nav-tab flex items-center gap-1.5 px-3.5 py-2.5 text-sm font-semibold border-b-2 transition whitespace-nowrap">
+      <button type="button" data-tab="beranda" class="nav-tab whitespace-nowrap py-3 px-1 border-b-2 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer transition border-emerald-600 text-emerald-700"><i data-lucide="home" class="w-4 h-4"></i> Beranda</button>
+        <button type="button" data-tab="tagihan" class="nav-tab flex items-center gap-1.5 px-3.5 py-2.5 text-sm font-semibold border-b-2 transition whitespace-nowrap">
         <i data-lucide="users" class="w-4 h-4"></i>
         <span>Data Tagihan</span>
       </button>
@@ -309,6 +343,133 @@
         </div>
         <div id="kpi-belum-setor" class="text-sm sm:text-xl font-bold text-amber-700 tabular-nums">Rp 0</div>
         <div id="kpi-sudah-setor-info" class="text-[10px] sm:text-[11px] text-slate-500 mt-0.5 truncate">Sudah setor: Rp 0</div>
+      </div>
+    </section>
+
+    <!-- TAB 0: BERANDA (GAYA SEABANK EMERALD) -->
+    <section id="view-beranda" class="tab-view space-y-3.5 sm:space-y-4">
+      <!-- Hero Saldo Card -->
+      <div class="emerald-hero rounded-3xl p-4 sm:p-6 text-white shadow-lg">
+        <div class="relative z-10">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2 text-emerald-100 text-xs font-medium">
+                <span>Total Terkumpul</span>
+                <button id="btn-toggle-mask-saldo" type="button" class="p-1 rounded-full hover:bg-white/15 cursor-pointer" title="Sembunyikan / Tampilkan Angka">
+                  <i id="icon-mask-saldo" data-lucide="eye" class="w-4 h-4"></i>
+                </button>
+              </div>
+              <div id="hero-terkumpul" class="text-2xl sm:text-4xl font-extrabold tracking-tight tabular-nums mt-0.5">Rp 0</div>
+              <div id="hero-subtitle" class="text-[11px] text-emerald-100/90 mt-0.5">DATA 2026 • 0% terbayar</div>
+            </div>
+            <button type="button" data-jump-tab="dashboard" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white/18 hover:bg-white/25 backdrop-blur text-xs font-bold text-white cursor-pointer shrink-0">
+              <span>Rekap</span>
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
+          <div class="mt-4 pt-3.5 border-t border-white/20 grid grid-cols-2 gap-3">
+            <button type="button" data-jump-filter="BELUM_LUNAS" class="text-left group cursor-pointer">
+              <div class="text-[11px] text-emerald-100 font-medium inline-flex items-center gap-0.5">
+                <span>Sisa Tagihan</span>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+              </div>
+              <div id="hero-sisa" class="text-sm sm:text-lg font-extrabold tabular-nums mt-0.5">Rp 0</div>
+              <div id="hero-sisa-count" class="text-[10px] text-emerald-100/90">0 SPPT belum lunas</div>
+            </button>
+
+            <button type="button" data-jump-tab="setor" class="text-left group cursor-pointer">
+              <div class="text-[11px] text-emerald-100 font-medium inline-flex items-center gap-0.5">
+                <span>Belum Setor Bank</span>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
+                <span id="hero-belum-setor" class="text-sm sm:text-lg font-extrabold tabular-nums">Rp 0</span>
+                <span class="px-2 py-0.5 rounded-full bg-amber-300 text-emerald-950 text-[10px] font-extrabold">Setor</span>
+              </div>
+              <div id="hero-belum-setor-count" class="text-[10px] text-emerald-100/90">0 SPPT di tangan</div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grid Pintasan 4x2 -->
+      <div class="shortcut-grid-card bg-white rounded-3xl border border-slate-200/80 p-3.5 sm:p-4 shadow-sm">
+        <div class="grid grid-cols-4 gap-y-4 gap-x-1.5 text-center">
+          <button type="button" data-jump-tab="tagihan" class="flex flex-col items-center gap-1.5 cursor-pointer group">
+            <span class="relative w-12 h-12 rounded-2xl bg-emerald-50 group-hover:bg-emerald-100 text-emerald-700 flex items-center justify-center transition">
+              <i data-lucide="users" class="w-5 h-5"></i>
+              <span id="sc-badge-unpaid" class="hidden absolute -top-1.5 -right-1.5 px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[9px] font-extrabold leading-none">0</span>
+            </span>
+            <span class="text-[11px] font-semibold text-slate-700 leading-tight">Tagihan</span>
+          </button>
+
+          <button type="button" data-jump-tab="setor" class="flex flex-col items-center gap-1.5 cursor-pointer group">
+            <span class="w-12 h-12 rounded-2xl bg-teal-50 group-hover:bg-teal-100 text-teal-700 flex items-center justify-center transition">
+              <i data-lucide="building-2" class="w-5 h-5"></i>
+            </span>
+            <span class="text-[11px] font-semibold text-slate-700 leading-tight">Setor Bank</span>
+          </button>
+
+          <button type="button" id="sc-btn-peta" class="flex flex-col items-center gap-1.5 cursor-pointer group">
+            <span class="w-12 h-12 rounded-2xl bg-green-50 group-hover:bg-green-100 text-green-700 flex items-center justify-center transition">
+              <i data-lucide="map" class="w-5 h-5"></i>
+            </span>
+            <span class="text-[11px] font-semibold text-slate-700 leading-tight">Peta Blok</span>
+          </button>
+
+          <button type="button" id="sc-btn-cetak" class="flex flex-col items-center gap-1.5 cursor-pointer group">
+            <span class="w-12 h-12 rounded-2xl bg-slate-100 group-hover:bg-slate-200 text-slate-700 flex items-center justify-center transition">
+              <i data-lucide="printer" class="w-5 h-5"></i>
+            </span>
+            <span class="text-[11px] font-semibold text-slate-700 leading-tight">Cetak</span>
+          </button>
+
+          <button type="button" data-jump-tab="master" class="admin-only-tab flex flex-col items-center gap-1.5 cursor-pointer group">
+            <span class="w-12 h-12 rounded-2xl bg-emerald-50 group-hover:bg-emerald-100 text-emerald-700 flex items-center justify-center transition">
+              <i data-lucide="database" class="w-5 h-5"></i>
+            </span>
+            <span class="text-[11px] font-semibold text-slate-700 leading-tight">Master</span>
+          </button>
+
+          <button type="button" data-jump-tab="excel" class="admin-only-tab flex flex-col items-center gap-1.5 cursor-pointer group">
+            <span class="w-12 h-12 rounded-2xl bg-lime-50 group-hover:bg-lime-100 text-lime-700 flex items-center justify-center transition">
+              <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+            </span>
+            <span class="text-[11px] font-semibold text-slate-700 leading-tight">Excel</span>
+          </button>
+
+          <a href="https://pospem.madiunkab.go.id/dashboard" target="_blank" rel="noopener noreferrer" class="flex flex-col items-center gap-1.5 group">
+            <span class="w-12 h-12 rounded-2xl bg-blue-50 group-hover:bg-blue-100 text-blue-700 flex items-center justify-center transition">
+              <i data-lucide="external-link" class="w-5 h-5"></i>
+            </span>
+            <span class="text-[11px] font-semibold text-slate-700 leading-tight">POSPEM</span>
+          </a>
+
+          <button type="button" data-jump-tab="settings" class="flex flex-col items-center gap-1.5 cursor-pointer group">
+            <span class="w-12 h-12 rounded-2xl bg-slate-100 group-hover:bg-slate-200 text-slate-700 flex items-center justify-center transition">
+              <i data-lucide="settings" class="w-5 h-5"></i>
+            </span>
+            <span class="text-[11px] font-semibold text-slate-700 leading-tight">Pengaturan</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Progres per RT (Kartu Geser Horizontal ala Flash Deals) -->
+      <div class="rt-deal-wrap bg-gradient-to-b from-emerald-50 to-white rounded-3xl border border-emerald-200/70 p-3.5 sm:p-4 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center">
+              <i data-lucide="trending-up" class="w-4 h-4"></i>
+            </span>
+            <h2 class="text-sm font-extrabold text-slate-900 italic">Progres Pelunasan RT</h2>
+          </div>
+          <button type="button" data-jump-tab="dashboard" class="text-xs font-bold text-emerald-700 hover:text-emerald-800 inline-flex items-center gap-0.5 cursor-pointer">
+            <span>Semua</span>
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+        <div id="beranda-rt-cards" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
       </div>
     </section>
 
@@ -781,23 +942,25 @@
 
   <!-- Mobile Sticky Bottom Navigation -->
   <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 shadow-lg safe-pb">
-    <div class="grid grid-cols-5 h-16">
+    <div class="grid grid-cols-5 h-16 items-center">
+      <button type="button" data-tab="beranda" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold">
+        <i data-lucide="home" class="w-5 h-5"></i>
+        <span>Beranda</span>
+      </button>
       <button type="button" data-tab="tagihan" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold">
         <i data-lucide="users" class="w-5 h-5"></i>
         <span>Tagihan</span>
       </button>
-      <button type="button" data-tab="dashboard" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold">
-        <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
-        <span>Rekap RT</span>
-      </button>
+      <div class="flex flex-col items-center justify-center -mt-5">
+        <button id="mobile-center-peta" type="button" class="w-13 h-13 w-[52px] h-[52px] rounded-full bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg ring-4 ring-white flex items-center justify-center cursor-pointer transition" title="Buka Peta Blok">
+          <i data-lucide="map" class="w-6 h-6"></i>
+        </button>
+        <span class="text-[9px] font-bold text-emerald-700 mt-0.5">Peta</span>
+      </div>
       <button type="button" data-tab="setor" class="mobile-nav-btn relative flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold">
         <i data-lucide="building-2" class="w-5 h-5"></i>
         <span>Setor</span>
         <span class="badge-siap-setor hidden absolute top-1.5 right-3 min-w-[16px] h-4 px-1 rounded-full bg-amber-500 text-white text-[9px] font-bold flex items-center justify-center">0</span>
-      </button>
-      <button type="button" data-tab="excel" class="mobile-nav-btn admin-only-tab flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold">
-        <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
-        <span>Excel</span>
       </button>
       <button type="button" data-tab="settings" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold">
         <i data-lucide="settings" class="w-5 h-5"></i>
@@ -1504,7 +1667,8 @@ function fmtDate(v) {
         recentPaid: (() => { try { return JSON.parse(localStorage.getItem('pbb_recent_paid') || '[]'); } catch (e) { return []; } })(),
         openMenuNop: null,
         db: loadDatabase(),
-        activeTab: 'tagihan',
+        activeTab: 'beranda',
+        maskSaldo: (() => { try { return localStorage.getItem('pbb_mask_saldo') === '1'; } catch (e) { return false; } })(),
         search: '',
         filterRt: 'ALL',
         filterStatus: 'ALL',
@@ -2652,6 +2816,83 @@ function fmtDate(v) {
         lucide.createIcons();
       }
 
+      function fmtHero(val) {
+        return state.maskSaldo ? 'Rp •••••••' : formatRupiah(val);
+      }
+
+      function renderBeranda() {
+        const rows = getAccessibleRows();
+        const masterMap = getMasterMap();
+        let total = 0, terkumpul = 0, belumLunasCnt = 0, belumSetorAmt = 0, belumSetorCnt = 0;
+        const rtStats = {};
+
+        rows.forEach(r => {
+          const tag = bersihkanAngka(r.tagihan);
+          const dib = getEffectiveDibayar(r);
+          total += tag;
+          terkumpul += dib;
+          if (r.status !== 'LUNAS') belumLunasCnt++;
+          if (dib > 0 && !String(r.setorBank || '').trim()) {
+            belumSetorAmt += dib;
+            belumSetorCnt++;
+          }
+          const m = masterMap[String(r.nop).trim()];
+          const rt = m && m.rt ? String(m.rt).trim() : '-';
+          if (!rtStats[rt]) rtStats[rt] = { rt, total: 0, paid: 0, sppt: 0, paidSppt: 0 };
+          rtStats[rt].total += tag;
+          rtStats[rt].paid += dib;
+          rtStats[rt].sppt++;
+          if (r.status === 'LUNAS') rtStats[rt].paidSppt++;
+        });
+
+        const sisa = Math.max(0, total - terkumpul);
+        const pct = total > 0 ? Math.round((terkumpul / total) * 100) : 0;
+
+        document.getElementById('hero-terkumpul').textContent = fmtHero(terkumpul);
+        document.getElementById('hero-subtitle').textContent = `${state.db.currentYear} • ${pct}% terbayar dari ${rows.length} SPPT`;
+        document.getElementById('hero-sisa').textContent = fmtHero(sisa);
+        document.getElementById('hero-sisa-count').textContent = `${belumLunasCnt} SPPT belum lunas`;
+        document.getElementById('hero-belum-setor').textContent = fmtHero(belumSetorAmt);
+        document.getElementById('hero-belum-setor-count').textContent = `${belumSetorCnt} SPPT di tangan`;
+
+        const iconMask = document.getElementById('icon-mask-saldo');
+        if (iconMask) iconMask.setAttribute('data-lucide', state.maskSaldo ? 'eye-off' : 'eye');
+
+        const badgeUnpaid = document.getElementById('sc-badge-unpaid');
+        if (badgeUnpaid) {
+          if (belumLunasCnt > 0) {
+            badgeUnpaid.textContent = belumLunasCnt;
+            badgeUnpaid.classList.remove('hidden');
+          } else {
+            badgeUnpaid.classList.add('hidden');
+          }
+        }
+
+        const rtWrap = document.getElementById('beranda-rt-cards');
+        if (rtWrap) {
+          const list = Object.values(rtStats).sort((a, b) => a.rt.localeCompare(b.rt, 'id', { numeric: true }));
+          if (list.length === 0) {
+            rtWrap.innerHTML = `<div class="text-xs text-slate-500 py-3 px-2">Belum ada data RT pada tahun ini.</div>`;
+          } else {
+            rtWrap.innerHTML = list.map(item => {
+              const p = item.total > 0 ? Math.round((item.paid / item.total) * 100) : 0;
+              return `
+                <button type="button" data-jump-rt="${escapeHtml(item.rt)}" class="rt-mini-card shrink-0 w-40 text-left bg-white rounded-2xl border border-slate-200 p-3 shadow-xs hover:border-emerald-400 transition cursor-pointer">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-slate-800">${item.rt === '-' ? 'Data Baru' : `RT ${escapeHtml(item.rt)}`}</span>
+                    <span class="text-[10px] font-bold text-slate-500">${item.paidSppt}/${item.sppt}</span>
+                  </div>
+                  <div class="text-xl font-extrabold ${p >= 100 ? 'text-emerald-600' : 'text-emerald-700'} mt-1 tabular-nums">${p}%</div>
+                  <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-1.5">
+                    <div class="h-full bg-emerald-500 rounded-full" style="width:${p}%"></div>
+                  </div>
+                  <div class="text-[10px] text-slate-500 mt-1.5 tabular-nums truncate">${fmtHero(item.paid)}</div>
+                </button>`;
+            }).join('');
+          }
+        }
+      }
+
       function renderAll() {
         if (!isAdmin() && (state.activeTab === 'master' || state.activeTab === 'excel')) {
           state.activeTab = 'tagihan';
@@ -2672,7 +2913,8 @@ function fmtDate(v) {
         document.querySelectorAll('.tab-view').forEach(sec => sec.classList.add('hidden'));
         document.getElementById(`view-${state.activeTab}`).classList.remove('hidden');
 
-        if (state.activeTab === 'tagihan') renderTagihan();
+        if (state.activeTab === 'beranda') renderBeranda();
+        else if (state.activeTab === 'tagihan') renderTagihan();
         else if (state.activeTab === 'dashboard') renderDashboard();
         else if (state.activeTab === 'setor') renderSetor();
         else if (state.activeTab === 'master') renderMaster();
@@ -3274,6 +3516,49 @@ function fmtDate(v) {
         if (bTogSb) bTogSb.addEventListener('click', () => {
           const sb = document.getElementById('peta-sidebar');
           if (sb) sb.classList.toggle('hidden');
+        });
+
+        // Beranda (SeaBank-style emerald home) interactions
+        const bMask = document.getElementById('btn-toggle-mask-saldo');
+        if (bMask) bMask.addEventListener('click', () => {
+          state.maskSaldo = !state.maskSaldo;
+          try { localStorage.setItem('pbb_mask_saldo', state.maskSaldo ? '1' : '0'); } catch (e) {}
+          renderBeranda();
+          lucide.createIcons();
+        });
+        document.querySelectorAll('[data-jump-tab]').forEach(el => {
+          el.addEventListener('click', () => {
+            state.activeTab = el.dataset.jumpTab;
+            renderAll();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+        document.querySelectorAll('[data-jump-filter]').forEach(el => {
+          el.addEventListener('click', () => {
+            state.filterStatus = el.dataset.jumpFilter;
+            state.activeTab = 'tagihan';
+            renderAll();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+        const scPeta = document.getElementById('sc-btn-peta');
+        if (scPeta) scPeta.addEventListener('click', () => openPetaModal(''));
+        const mobCenterPeta = document.getElementById('mobile-center-peta');
+        if (mobCenterPeta) mobCenterPeta.addEventListener('click', () => openPetaModal(''));
+        const scCetak = document.getElementById('sc-btn-cetak');
+        if (scCetak) scCetak.addEventListener('click', () => openPrintRekapModal(null));
+        const rtCardsEl = document.getElementById('beranda-rt-cards');
+        if (rtCardsEl) rtCardsEl.addEventListener('click', e => {
+          const btn = e.target.closest('[data-jump-rt]');
+          if (!btn) return;
+          const rtVal = btn.dataset.jumpRt;
+          state.filterRt = rtVal === '-' ? 'ALL' : rtVal;
+          state.filterStatus = rtVal === '-' ? 'DATA_BARU' : 'ALL';
+          const selRt = document.getElementById('filter-rt');
+          if (selRt) selRt.value = state.filterRt;
+          state.activeTab = 'tagihan';
+          renderAll();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
         });
 
         document.querySelectorAll('.nav-tab, .mobile-nav-btn').forEach(btn => {
