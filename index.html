@@ -1005,10 +1005,10 @@
         <span>Tagihan</span>
       </button>
       <div class="flex flex-col items-center justify-center -mt-5">
-        <button id="mobile-center-peta" type="button" class="w-[52px] h-[52px] rounded-full bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg ring-4 ring-white flex items-center justify-center cursor-pointer transition" title="Buka Peta Blok">
-          <i data-lucide="map" class="w-6 h-6"></i>
+        <button id="mobile-center-bayar" type="button" class="w-[52px] h-[52px] rounded-full bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg ring-4 ring-white flex items-center justify-center cursor-pointer transition" title="Bayar Cepat">
+          <i data-lucide="zap" class="w-6 h-6 text-amber-300"></i>
         </button>
-        <span class="text-[9px] font-bold text-emerald-700 mt-0.5">Peta</span>
+        <span class="text-[9px] font-bold text-emerald-700 mt-0.5">Bayar</span>
       </div>
       <button type="button" data-tab="setor" class="mobile-nav-btn relative flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold">
         <i data-lucide="building-2" class="w-5 h-5"></i>
@@ -1488,14 +1488,14 @@
   <div id="ptr-indicator" class="px-3.5 py-1.5 rounded-full bg-emerald-700 text-white text-xs font-bold shadow-lg flex items-center gap-1.5 pointer-events-none">
     <span id="ptr-text">Tarik untuk refresh...</span>
   </div>
-  <div id="toast-container" class="fixed bottom-36 left-3 right-3 sm:bottom-auto sm:top-16 sm:left-auto sm:right-4 z-[70] flex flex-col items-center sm:items-end gap-2 pointer-events-none"></div>
+  <div id="toast-container" class="fixed bottom-24 left-3 right-3 sm:bottom-auto sm:top-16 sm:left-auto sm:right-4 z-[70] flex flex-col items-center sm:items-end gap-2 pointer-events-none"></div>
   <button id="fab-bayar-cepat" type="button" title="Bayar Cepat (Cari Nama / 4 Digit NOP)"
-    class="fixed bottom-20 right-3.5 sm:bottom-6 sm:right-6 z-40 inline-flex items-center gap-1.5 px-4 h-12 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-xl ring-2 ring-white/90 cursor-pointer transition">
+    class="hidden sm:inline-flex fixed sm:bottom-6 sm:right-6 z-40 items-center gap-1.5 px-4 h-12 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-xl ring-2 ring-white/90 cursor-pointer transition">
     <i data-lucide="zap" class="w-4 h-4 text-amber-300"></i>
     <span>Bayar</span>
   </button>
   <button id="btn-scroll-top" type="button" title="Kembali ke Atas"
-    class="hidden fixed bottom-[136px] right-3.5 sm:bottom-20 sm:right-6 z-40 w-11 h-11 rounded-full bg-slate-900/90 hover:bg-slate-800 text-white shadow-lg flex items-center justify-center cursor-pointer transition">
+    class="hidden fixed bottom-20 right-3.5 sm:bottom-20 sm:right-6 z-40 w-11 h-11 rounded-full bg-slate-900/90 hover:bg-slate-800 text-white shadow-lg flex items-center justify-center cursor-pointer transition">
     <i data-lucide="arrow-up" class="w-5 h-5"></i>
   </button>
 
@@ -3766,8 +3766,13 @@ function fmtDate(v) {
         });
         const scPeta = document.getElementById('sc-btn-peta');
         if (scPeta) scPeta.addEventListener('click', () => openPetaModal(''));
-        const mobCenterPeta = document.getElementById('mobile-center-peta');
-        if (mobCenterPeta) mobCenterPeta.addEventListener('click', () => openPetaModal(''));
+        const mobCenterBayar = document.getElementById('mobile-center-bayar');
+        if (mobCenterBayar) mobCenterBayar.addEventListener('click', () => {
+          document.getElementById('bc-search-input').value = '';
+          renderBayarCepat();
+          openModal('modal-bayar-cepat');
+          setTimeout(() => document.getElementById('bc-search-input').focus(), 120);
+        });
         const scCetak = document.getElementById('sc-btn-cetak');
         if (scCetak) scCetak.addEventListener('click', () => openPrintRekapModal(null));
         const rtCardsEl = document.getElementById('beranda-rt-cards');
