@@ -812,6 +812,9 @@
                 <i data-lucide="upload" class="w-3.5 h-3.5"></i> Restore JSON
                 <input id="restore-json-file" type="file" accept=".json" class="hidden" />
               </label>
+              <button id="btn-clear-demo" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold cursor-pointer">
+                <i data-lucide="eraser" class="w-3.5 h-3.5"></i> Hapus Data Demo
+              </button>
               <button id="btn-reset-demo" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold cursor-pointer">
                 <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset Demo
               </button>
@@ -4336,7 +4339,11 @@ function fmtDate(v) {
                     }
                   } else map[nr.nop] = nr;
                 });
-                state.db.yearlyData[target] = Object.values(map);
+                const realImported = state.pendingYearImport.some(nr => !DEMO_NOPS.has(String(nr.nop || '').trim()));
+                state.db.yearlyData[target] = Object.values(map).filter(x => !(realImported && DEMO_NOPS.has(String(x.nop || '').trim())));
+                if (realImported) {
+                  state.db.masterData = state.db.masterData.filter(m => !DEMO_NOPS.has(String(m.nop || '').trim()));
+                }
               }
               const doPush = document.getElementById('chk-year-push').checked;
               state.db.currentYear = target; saveDatabase(false); prev.classList.add('hidden'); e.target.value = '';
@@ -4446,6 +4453,33 @@ function fmtDate(v) {
             } catch (err) { showToast('Gagal restore: ' + err.message, 'error'); }
           };
           r.readAsText(f);
+        });
+        const DEMO_NOPS = new Set([
+          '35.19.040.001.001-0001.0','35.19.040.001.001-0002.0','35.19.040.001.001-0003.0',
+          '35.19.040.001.002-0004.0','35.19.040.001.002-0005.0','35.19.040.001.002-0006.0',
+          '35.19.040.001.003-0007.0','35.19.040.001.003-0008.0','35.19.040.001.004-0009.0',
+          '35.19.040.001.004-0010.0','35.19.040.001.004-0011.0','35.19.040.001.004-0099.0'
+        ]);
+        const stripDemoData = () => {
+          let removed = 0;
+          const mBefore = state.db.masterData.length;
+          state.db.masterData = state.db.masterData.filter(m => !DEMO_NOPS.has(String(m.nop || '').trim()));
+          removed += (mBefore - state.db.masterData.length);
+          Object.keys(state.db.yearlyData || {}).forEach(yr => {
+            const arr = state.db.yearlyData[yr] || [];
+            const filtered = arr.filter(r => !DEMO_NOPS.has(String(r.nop || '').trim()));
+            removed += (arr.length - filtered.length);
+            state.db.yearlyData[yr] = filtered;
+          });
+          return removed;
+        };
+        document.getElementById('btn-clear-demo').addEventListener('click', () => {
+          askConfirm('Hapus Semua Data Demo?', 'Hanya menghapus baris contoh bawaan (NOP 35.19.040.001...). Data asli Anda tetap 100% aman.', () => {
+            const cnt = stripDemoData();
+            saveDatabase(true);
+            renderAll();
+            showToast(cnt > 0 ? `${cnt} baris data demo dihapus!` : 'Sudah tidak ada data demo.');
+          });
         });
         document.getElementById('btn-reset-demo').addEventListener('click', () => {
           askConfirm('Reset Data Demo?', 'Seluruh data lokal dikembalikan ke data contoh awal.', () => {
