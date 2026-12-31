@@ -470,6 +470,20 @@
           </button>
         </div>
         <div id="beranda-rt-cards" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
+        <div id="beranda-jasa-strip" class="hidden pt-2.5 border-t border-emerald-200/70 grid grid-cols-3 gap-2 text-center">
+          <div class="bg-white rounded-xl border border-slate-200/80 px-2 py-2">
+            <div class="text-[10px] font-semibold text-slate-500">Jasa Distribusi</div>
+            <div id="beranda-jasa-dist" class="text-xs font-extrabold text-slate-900 tabular-nums mt-0.5">Rp 0</div>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200/80 px-2 py-2">
+            <div class="text-[10px] font-semibold text-slate-500">Jasa Pembayaran</div>
+            <div id="beranda-jasa-bayar" class="text-xs font-extrabold text-slate-900 tabular-nums mt-0.5">Rp 0</div>
+          </div>
+          <div class="bg-emerald-600 text-white rounded-xl px-2 py-2">
+            <div class="text-[10px] font-semibold text-emerald-100">Total Jasa</div>
+            <div id="beranda-jasa-total" class="text-xs font-extrabold tabular-nums mt-0.5">Rp 0</div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -905,6 +919,39 @@
             Simpan Pengaturan Denda
           </button>
         </div>
+
+        <!-- Panel Jasa Operasional Distribusi & Pembayaran -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-sm space-y-3.5">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="wallet" class="w-5 h-5 text-emerald-600"></i>
+              Jasa Operasional (Distribusi &amp; Pembayaran)
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">Nominal insentif petugas yang otomatis dihitung di Beranda &amp; kartu progres RT.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Jasa Distribusi (Rp / SPPT)</label>
+              <input id="cfg-jasa-distribusi" type="number" inputmode="numeric" step="100" min="0" placeholder="Contoh: 1000"
+                class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Jasa Pembayaran (Rp / SPPT Lunas)</label>
+              <input id="cfg-jasa-bayar" type="number" inputmode="numeric" step="100" min="0" placeholder="Contoh: 1500"
+                class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </div>
+
+          <div id="cfg-jasa-preview" class="rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 text-xs text-emerald-900 flex flex-wrap items-center justify-between gap-2">
+            <span>Estimasi Total Jasa Operasional:</span>
+            <strong id="cfg-jasa-preview-total" class="text-sm font-extrabold tabular-nums">Rp 0</strong>
+          </div>
+
+          <button id="btn-save-jasa-cfg" type="button" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">
+            Simpan Jasa Operasional
+          </button>
+        </div>
       </div>
 
       <!-- 3. Pembatasan Akses Petugas / Kolektor RT -->
@@ -952,7 +999,7 @@
         <span>Tagihan</span>
       </button>
       <div class="flex flex-col items-center justify-center -mt-5">
-        <button id="mobile-center-peta" type="button" class="w-13 h-13 w-[52px] h-[52px] rounded-full bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg ring-4 ring-white flex items-center justify-center cursor-pointer transition" title="Buka Peta Blok">
+        <button id="mobile-center-peta" type="button" class="w-[52px] h-[52px] rounded-full bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg ring-4 ring-white flex items-center justify-center cursor-pointer transition" title="Buka Peta Blok">
           <i data-lucide="map" class="w-6 h-6"></i>
         </button>
         <span class="text-[9px] font-bold text-emerald-700 mt-0.5">Peta</span>
@@ -1409,7 +1456,7 @@
   <div id="ptr-indicator" class="px-3.5 py-1.5 rounded-full bg-emerald-700 text-white text-xs font-bold shadow-lg flex items-center gap-1.5 pointer-events-none">
     <span id="ptr-text">Tarik untuk refresh...</span>
   </div>
-  <div id="toast-container" class="fixed bottom-20 left-3 right-3 sm:bottom-auto sm:top-16 sm:left-auto sm:right-4 z-[70] flex flex-col items-center sm:items-end gap-2 pointer-events-none"></div>
+  <div id="toast-container" class="fixed bottom-24 left-3 right-3 sm:bottom-auto sm:top-16 sm:left-auto sm:right-4 z-[70] flex flex-col items-center sm:items-end gap-2 pointer-events-none"></div>
   <button id="btn-scroll-top" type="button" title="Kembali ke Atas"
     class="hidden fixed bottom-20 right-3.5 sm:bottom-6 sm:right-6 z-40 w-11 h-11 rounded-full bg-slate-900/90 hover:bg-slate-800 text-white shadow-lg flex items-center justify-center cursor-pointer transition">
     <i data-lucide="arrow-up" class="w-5 h-5"></i>
@@ -2786,6 +2833,17 @@ function fmtDate(v) {
         lucide.createIcons();
       }
 
+      function updateJasaPreview() {
+        const el = document.getElementById('cfg-jasa-preview-total');
+        if (!el) return;
+        const rows = getAccessibleRows();
+        const lunasCnt = rows.filter(r => r.status === 'LUNAS').length;
+        const tDist = Math.max(0, Number((document.getElementById('cfg-jasa-distribusi') || {}).value) || 0);
+        const tByr = Math.max(0, Number((document.getElementById('cfg-jasa-bayar') || {}).value) || 0);
+        const tot = (rows.length * tDist) + (lunasCnt * tByr);
+        el.textContent = `${formatRupiah(tot)} (${rows.length}×${formatRupiah(tDist)} + ${lunasCnt}×${formatRupiah(tByr)})`;
+      }
+
       function renderSettings() {
         const cfg = state.db.settings;
         document.getElementById('sync-url-input').value = cfg.syncUrl || '';
@@ -2796,6 +2854,9 @@ function fmtDate(v) {
         document.getElementById('cfg-penalty-rate').value = cfg.penaltyRatePct;
         document.getElementById('cfg-penalty-max').value = cfg.maxPenaltyMonths;
         document.getElementById('cfg-include-denda-wa').checked = !!cfg.includeDendaInWa;
+        document.getElementById('cfg-jasa-distribusi').value = Number(cfg.jasaDistribusi) || 0;
+        document.getElementById('cfg-jasa-bayar').value = Number(cfg.jasaBayar) || 0;
+        updateJasaPreview();
 
         const admin = isAdmin();
         document.getElementById('access-control-panel').classList.toggle('hidden', !admin);
@@ -2874,21 +2935,51 @@ function fmtDate(v) {
           if (list.length === 0) {
             rtWrap.innerHTML = `<div class="text-xs text-slate-500 py-3 px-2">Belum ada data RT pada tahun ini.</div>`;
           } else {
+            const tarifDist = Math.max(0, Number(state.db.settings.jasaDistribusi) || 0);
+            const tarifByr = Math.max(0, Number(state.db.settings.jasaBayar) || 0);
+            const showJasa = tarifDist > 0 || tarifByr > 0;
+            let totalJasaDist = 0, totalJasaByr = 0;
+
             rtWrap.innerHTML = list.map(item => {
               const p = item.total > 0 ? Math.round((item.paid / item.total) * 100) : 0;
+              const pSppt = item.sppt > 0 ? Math.round((item.paidSppt / item.sppt) * 100) : 0;
+              const sisaRt = Math.max(0, item.total - item.paid);
+              const jDist = item.sppt * tarifDist;
+              const jByr = item.paidSppt * tarifByr;
+              totalJasaDist += jDist;
+              totalJasaByr += jByr;
               return `
-                <button type="button" data-jump-rt="${escapeHtml(item.rt)}" class="rt-mini-card shrink-0 w-40 text-left bg-white rounded-2xl border border-slate-200 p-3 shadow-xs hover:border-emerald-400 transition cursor-pointer">
-                  <div class="flex items-center justify-between">
-                    <span class="text-xs font-extrabold text-slate-800">${item.rt === '-' ? 'Data Baru' : `RT ${escapeHtml(item.rt)}`}</span>
-                    <span class="text-[10px] font-bold text-slate-500">${item.paidSppt}/${item.sppt}</span>
+                <button type="button" data-jump-rt="${escapeHtml(item.rt)}" class="rt-mini-card shrink-0 w-48 text-left bg-white rounded-2xl border border-slate-200 p-3 shadow-xs hover:border-emerald-400 transition cursor-pointer">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="text-xs font-extrabold text-slate-900">${item.rt === '-' ? 'Data Baru' : `RT ${escapeHtml(item.rt)}`}</span>
+                    <span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-bold">${item.paidSppt}/${item.sppt} (${pSppt}%)</span>
                   </div>
-                  <div class="text-xl font-extrabold ${p >= 100 ? 'text-emerald-600' : 'text-emerald-700'} mt-1 tabular-nums">${p}%</div>
-                  <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-1.5">
+                  <div class="flex items-baseline justify-between mt-1">
+                    <span class="text-xl font-extrabold ${p >= 100 ? 'text-emerald-600' : 'text-emerald-700'} tabular-nums">${p}%</span>
+                    <span class="text-[9px] font-semibold text-slate-400 uppercase">Nominal</span>
+                  </div>
+                  <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-1">
                     <div class="h-full bg-emerald-500 rounded-full" style="width:${p}%"></div>
                   </div>
-                  <div class="text-[10px] text-slate-500 mt-1.5 tabular-nums truncate">${fmtHero(item.paid)}</div>
+                  <div class="mt-2 space-y-0.5 text-[10px] tabular-nums">
+                    <div class="flex justify-between gap-1"><span class="text-slate-500">Terbayar</span><strong class="text-emerald-700">${fmtHero(item.paid)}</strong></div>
+                    <div class="flex justify-between gap-1"><span class="text-slate-500">Sisa</span><strong class="${sisaRt > 0 ? 'text-rose-600' : 'text-emerald-600'}">${sisaRt > 0 ? fmtHero(sisaRt) : 'LUNAS'}</strong></div>
+                    ${showJasa ? `<div class="flex justify-between gap-1 pt-0.5 border-t border-slate-100"><span class="text-slate-500">Jasa</span><strong class="text-slate-800">${fmtHero(jDist + jByr)}</strong></div>` : ''}
+                  </div>
                 </button>`;
             }).join('');
+
+            const jasaStrip = document.getElementById('beranda-jasa-strip');
+            if (jasaStrip) {
+              if (showJasa) {
+                jasaStrip.classList.remove('hidden');
+                document.getElementById('beranda-jasa-dist').textContent = fmtHero(totalJasaDist);
+                document.getElementById('beranda-jasa-bayar').textContent = fmtHero(totalJasaByr);
+                document.getElementById('beranda-jasa-total').textContent = fmtHero(totalJasaDist + totalJasaByr);
+              } else {
+                jasaStrip.classList.add('hidden');
+              }
+            }
           }
         }
       }
@@ -2910,6 +3001,8 @@ function fmtDate(v) {
           btn.classList.toggle('text-emerald-700', active);
           btn.classList.toggle('text-slate-400', !active);
         });
+        const kpiStrip = document.getElementById('kpi-strip');
+        if (kpiStrip) kpiStrip.classList.toggle('hidden', state.activeTab === 'beranda');
         document.querySelectorAll('.tab-view').forEach(sec => sec.classList.add('hidden'));
         document.getElementById(`view-${state.activeTab}`).classList.remove('hidden');
 
@@ -4247,6 +4340,17 @@ function fmtDate(v) {
           state.db.settings.maxPenaltyMonths = Math.max(1, Number(document.getElementById('cfg-penalty-max').value) || 15);
           state.db.settings.includeDendaInWa = document.getElementById('cfg-include-denda-wa').checked;
           saveDatabase(false); showToast('Pengaturan jatuh tempo & denda disimpan!'); renderAll();
+        });
+
+        document.getElementById('cfg-jasa-distribusi').addEventListener('input', updateJasaPreview);
+        document.getElementById('cfg-jasa-bayar').addEventListener('input', updateJasaPreview);
+        document.getElementById('btn-save-jasa-cfg').addEventListener('click', () => {
+          state.db.settings.jasaDistribusi = Math.max(0, Number(document.getElementById('cfg-jasa-distribusi').value) || 0);
+          state.db.settings.jasaBayar = Math.max(0, Number(document.getElementById('cfg-jasa-bayar').value) || 0);
+          saveDatabase(false);
+          updateJasaPreview();
+          showToast('Jasa operasional berhasil disimpan!');
+          renderAll();
         });
 
         // Users CRUD
