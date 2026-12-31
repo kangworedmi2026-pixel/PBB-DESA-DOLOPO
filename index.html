@@ -362,10 +362,16 @@
               <div id="hero-terkumpul" class="text-2xl sm:text-4xl font-extrabold tracking-tight tabular-nums mt-0.5">Rp 0</div>
               <div id="hero-subtitle" class="text-[11px] text-emerald-100/90 mt-0.5">DATA 2026 • 0% terbayar</div>
             </div>
-            <button type="button" data-jump-tab="dashboard" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white/18 hover:bg-white/25 backdrop-blur text-xs font-bold text-white cursor-pointer shrink-0">
-              <span>Rekap</span>
-              <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
-            </button>
+            <div class="flex flex-col items-end gap-1.5 shrink-0">
+              <button type="button" id="btn-open-bayar-cepat" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-amber-300 hover:bg-amber-200 text-emerald-950 text-xs font-extrabold shadow-xs cursor-pointer">
+                <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+                <span>Bayar Cepat</span>
+              </button>
+              <button type="button" data-jump-tab="dashboard" class="inline-flex items-center gap-0.5 px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 text-[11px] font-bold text-white cursor-pointer">
+                <span>Rekap</span>
+                <i data-lucide="chevron-right" class="w-3 h-3"></i>
+              </button>
+            </div>
           </div>
 
           <div class="mt-4 pt-3.5 border-t border-white/20 grid grid-cols-2 gap-3">
@@ -1453,12 +1459,43 @@
     </form>
   </div>
 
+  <!-- Modal Bayar Cepat (Cari Nama / 4 Digit NOP -> 1 Klik Lunas) -->
+  <div id="modal-bayar-cepat" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg max-h-[88vh] rounded-t-3xl sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden card-enter">
+      <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-1.5">
+            <i data-lucide="zap" class="w-4 h-4 text-amber-500"></i>
+            Bayar Cepat
+          </h3>
+          <p class="text-[11px] text-slate-500">Ketik Nama WP, Penerima, atau 4 digit akhir NOP</p>
+        </div>
+        <button type="button" data-close-modal="modal-bayar-cepat" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-3.5 border-b border-slate-100 shrink-0">
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="bc-search-input" type="search" placeholder="Cari nama atau 4 digit akhir NOP..."
+            class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+      </div>
+      <div id="bc-results" class="flex-1 overflow-y-auto p-3 space-y-1.5 bg-slate-50"></div>
+    </div>
+  </div>
+
   <div id="ptr-indicator" class="px-3.5 py-1.5 rounded-full bg-emerald-700 text-white text-xs font-bold shadow-lg flex items-center gap-1.5 pointer-events-none">
     <span id="ptr-text">Tarik untuk refresh...</span>
   </div>
-  <div id="toast-container" class="fixed bottom-24 left-3 right-3 sm:bottom-auto sm:top-16 sm:left-auto sm:right-4 z-[70] flex flex-col items-center sm:items-end gap-2 pointer-events-none"></div>
+  <div id="toast-container" class="fixed bottom-36 left-3 right-3 sm:bottom-auto sm:top-16 sm:left-auto sm:right-4 z-[70] flex flex-col items-center sm:items-end gap-2 pointer-events-none"></div>
+  <button id="fab-bayar-cepat" type="button" title="Bayar Cepat (Cari Nama / 4 Digit NOP)"
+    class="fixed bottom-20 right-3.5 sm:bottom-6 sm:right-6 z-40 inline-flex items-center gap-1.5 px-4 h-12 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-xl ring-2 ring-white/90 cursor-pointer transition">
+    <i data-lucide="zap" class="w-4 h-4 text-amber-300"></i>
+    <span>Bayar</span>
+  </button>
   <button id="btn-scroll-top" type="button" title="Kembali ke Atas"
-    class="hidden fixed bottom-20 right-3.5 sm:bottom-6 sm:right-6 z-40 w-11 h-11 rounded-full bg-slate-900/90 hover:bg-slate-800 text-white shadow-lg flex items-center justify-center cursor-pointer transition">
+    class="hidden fixed bottom-[136px] right-3.5 sm:bottom-20 sm:right-6 z-40 w-11 h-11 rounded-full bg-slate-900/90 hover:bg-slate-800 text-white shadow-lg flex items-center justify-center cursor-pointer transition">
     <i data-lucide="arrow-up" class="w-5 h-5"></i>
   </button>
 
@@ -2889,10 +2926,11 @@ function fmtDate(v) {
 
         rows.forEach(r => {
           const tag = bersihkanAngka(r.tagihan);
+          const st = String(r.status || 'BELUM LUNAS').toUpperCase().trim();
           const dib = getEffectiveDibayar(r);
           total += tag;
           terkumpul += dib;
-          if (r.status !== 'LUNAS') belumLunasCnt++;
+          if (st !== 'LUNAS') belumLunasCnt++;
           if (dib > 0 && !String(r.setorBank || '').trim()) {
             belumSetorAmt += dib;
             belumSetorCnt++;
@@ -2903,11 +2941,11 @@ function fmtDate(v) {
           rtStats[rt].total += tag;
           rtStats[rt].paid += dib;
           rtStats[rt].sppt++;
-          if (r.status === 'LUNAS') rtStats[rt].paidSppt++;
+          if (st === 'LUNAS') rtStats[rt].paidSppt++;
         });
 
         const sisa = Math.max(0, total - terkumpul);
-        const pct = total > 0 ? Math.round((terkumpul / total) * 100) : 0;
+        const pct = total > 0 ? Math.min(100, Math.round((terkumpul / total) * 100)) : 0;
 
         document.getElementById('hero-terkumpul').textContent = fmtHero(terkumpul);
         document.getElementById('hero-subtitle').textContent = `${state.db.currentYear} • ${pct}% terbayar dari ${rows.length} SPPT`;
@@ -2941,8 +2979,8 @@ function fmtDate(v) {
             let totalJasaDist = 0, totalJasaByr = 0;
 
             rtWrap.innerHTML = list.map(item => {
-              const p = item.total > 0 ? Math.round((item.paid / item.total) * 100) : 0;
-              const pSppt = item.sppt > 0 ? Math.round((item.paidSppt / item.sppt) * 100) : 0;
+              const p = item.total > 0 ? Math.min(100, Math.round((item.paid / item.total) * 100)) : 0;
+              const pSppt = item.sppt > 0 ? Math.min(100, Math.round((item.paidSppt / item.sppt) * 100)) : 0;
               const sisaRt = Math.max(0, item.total - item.paid);
               const jDist = item.sppt * tarifDist;
               const jByr = item.paidSppt * tarifByr;
@@ -3583,6 +3621,48 @@ function fmtDate(v) {
         setTimeout(() => inp.focus(), 120);
       }
 
+      function renderBayarCepat() {
+        const box = document.getElementById('bc-results');
+        if (!box) return;
+        const q = (document.getElementById('bc-search-input').value || '').trim().toLowerCase();
+        const qDigits = q.replace(/[^0-9]/g, '');
+        const masterMap = getMasterMap();
+        const rows = getAccessibleRows().filter(r => {
+          const st = String(r.status || 'BELUM LUNAS').toUpperCase().trim();
+          if (st === 'LUNAS') return false;
+          if (!q) return true;
+          const m = masterMap[String(r.nop).trim()] || {};
+          const nopClean = String(r.nop || '').replace(/[^0-9]/g, '');
+          return String(r.wp || '').toLowerCase().includes(q)
+            || String(m.penerima || '').toLowerCase().includes(q)
+            || String(r.nop || '').toLowerCase().includes(q)
+            || (qDigits.length >= 3 && nopClean.includes(qDigits));
+        }).slice(0, 30);
+
+        if (rows.length === 0) {
+          box.innerHTML = `<div class="text-center text-xs text-slate-500 py-8">Tidak ada SPPT belum lunas yang cocok.</div>`;
+          return;
+        }
+        box.innerHTML = rows.map(r => {
+          const m = masterMap[String(r.nop).trim()] || {};
+          const tag = bersihkanAngka(r.tagihan);
+          const dib = getEffectiveDibayar(r);
+          const sisa = Math.max(0, tag - dib);
+          return `
+            <div class="bg-white rounded-xl border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-bold text-slate-900 truncate">${escapeHtml(r.wp || 'WP')}</div>
+                <div class="text-[10px] text-slate-500 truncate font-mono">${escapeHtml(r.nop)}${m.penerima ? ` • ${escapeHtml(m.penerima)}` : ''}</div>
+                <div class="text-[11px] font-bold text-rose-600 tabular-nums mt-0.5">Sisa ${formatRupiah(sisa)}</div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-bc-lunas="${escapeHtml(r.nop)}" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">Lunas</button>
+                <button type="button" data-bc-cicil="${escapeHtml(r.nop)}" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">Cicil</button>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
       // Bind Events
       function bindEvents() {
         // Peta Blok Dolopo (001–030) controls
@@ -3612,6 +3692,56 @@ function fmtDate(v) {
         });
 
         // Beranda (SeaBank-style emerald home) interactions
+        const openBcModal = () => {
+          document.getElementById('bc-search-input').value = '';
+          renderBayarCepat();
+          openModal('modal-bayar-cepat');
+          setTimeout(() => document.getElementById('bc-search-input').focus(), 120);
+        };
+        const bOpenBc = document.getElementById('btn-open-bayar-cepat');
+        if (bOpenBc) bOpenBc.addEventListener('click', openBcModal);
+        const fabBc = document.getElementById('fab-bayar-cepat');
+        if (fabBc) fabBc.addEventListener('click', openBcModal);
+        const bcIn = document.getElementById('bc-search-input');
+        if (bcIn) bcIn.addEventListener('input', renderBayarCepat);
+        const bcRes = document.getElementById('bc-results');
+        if (bcRes) bcRes.addEventListener('click', e => {
+          const btnL = e.target.closest('[data-bc-lunas]');
+          if (btnL) {
+            const nop = btnL.dataset.bcLunas;
+            const row = getActiveYearRows().find(r => String(r.nop).trim() === nop);
+            if (!row) return;
+            const prev = { dibayar: row.dibayar, status: row.status, tanggal: row.tanggal, pembayar: row.pembayar };
+            const tag = bersihkanAngka(row.tagihan);
+            const sisa = Math.max(0, tag - getEffectiveDibayar(row));
+            row.dibayar = tag > 0 ? tag : getEffectiveDibayar(row);
+            row.status = 'LUNAS';
+            row.tanggal = formatToday();
+            row.pembayar = isAdmin() ? 'TUNAI' : `TUNAI - ${getCurrentUser().name}`;
+            addRecentPaid(row.nop, row.wp, sisa || tag);
+            saveDatabase(true);
+            renderBayarCepat();
+            renderAll();
+            showToast(`Lunas: ${row.wp} (${formatRupiah(sisa || tag)})`, 'success', {
+              duration: 5500,
+              actions: [
+                { label: 'Kirim Bukti', onClick: () => sendWaReceiptForNop(row.nop) },
+                { label: 'Batalkan', onClick: () => {
+                  row.dibayar = prev.dibayar; row.status = prev.status; row.tanggal = prev.tanggal; row.pembayar = prev.pembayar;
+                  state.recentPaid = state.recentPaid.filter(x => x.nop !== String(row.nop).trim());
+                  try { localStorage.setItem('pbb_recent_paid', JSON.stringify(state.recentPaid)); } catch (er) {}
+                  saveDatabase(true); renderAll(); renderBayarCepat(); showToast('Pembayaran dibatalkan.', 'info');
+                }}
+              ]
+            });
+            return;
+          }
+          const btnC = e.target.closest('[data-bc-cicil]');
+          if (btnC) {
+            closeModal('modal-bayar-cepat');
+            openPayModal([btnC.dataset.bcCicil]);
+          }
+        });
         const bMask = document.getElementById('btn-toggle-mask-saldo');
         if (bMask) bMask.addEventListener('click', () => {
           state.maskSaldo = !state.maskSaldo;
