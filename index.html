@@ -1651,10 +1651,11 @@ function findHead(arr) {
   return null;
 }
 function cariUang(h, wpIdx) {
-  const kw = ["TOTAL", "POKOK", "JUMLAH", "TAGIHAN", "KETETAPAN", "PBB"];
+  const kw = ["TAGIHAN", "POKOK", "KETETAPAN", "TOTAL", "JUMLAH", "PBB"];
   for (let k = 0; k < kw.length; k++) {
     for (let c = 0; c < h.length; c++) {
-      if (h[c].includes(kw[k]) && !h[c].includes("STATUS") && h[c] !== "BAYAR") return c;
+      const col = h[c];
+      if (col.includes(kw[k]) && !col.includes("STATUS") && col !== "BAYAR" && !col.includes("WA") && !col.includes("WHATSAPP")) return c;
     }
   }
   return wpIdx >= 0 ? wpIdx + 1 : -1;
@@ -2705,16 +2706,20 @@ function fmtDate(v) {
         rows.forEach(r => {
           const info = masterMap[String(r.nop).trim()];
           const rt = info ? String(info.rt || '-') : '-';
-          if (!rtStats[rt]) rtStats[rt] = { rt, sppt: 0, total: 0, terkumpul: 0, denda: 0 };
+          if (!rtStats[rt]) rtStats[rt] = { rt, sppt: 0, total: 0, terkumpul: 0, sisa: 0, paidCapped: 0, denda: 0 };
           const tag = bersihkanAngka(r.tagihan);
           const st = String(r.status || 'BELUM LUNAS').toUpperCase().trim();
           let dib = bersihkanAngka(r.dibayar);
           if (st === 'LUNAS' && dib === 0 && tag > 0) dib = tag;
-          const ov = calcOverdueInfo(Math.max(0, tag - dib), st);
+          const rowSisa = Math.max(0, tag - dib);
+          const rowPaidCapped = tag > 0 ? Math.min(tag, dib) : dib;
+          const ov = calcOverdueInfo(rowSisa, st);
 
           rtStats[rt].sppt++;
           rtStats[rt].total += tag;
           rtStats[rt].terkumpul += dib;
+          rtStats[rt].sisa += rowSisa;
+          rtStats[rt].paidCapped += rowPaidCapped;
           rtStats[rt].denda += ov.denda;
 
           if (st === 'LUNAS') cLunas++;
@@ -2724,8 +2729,8 @@ function fmtDate(v) {
 
         const list = Object.values(rtStats).sort((a, b) => a.rt.localeCompare(b.rt, 'id', { numeric: true }));
         document.getElementById('rekap-rt-tbody').innerHTML = list.map(s => {
-          const sisa = Math.max(0, s.total - s.terkumpul);
-          const pct = s.total > 0 ? Math.min(100, Math.round((s.terkumpul / s.total) * 100)) : 0;
+          const sisa = s.sisa;
+          const pct = s.total > 0 ? Math.min(100, Math.round((s.paidCapped / s.total) * 100)) : 0;
           return `
             <tr>
               <td class="px-3 sm:px-4 py-3 font-bold text-slate-900">RT ${escapeHtml(s.rt)}</td>
@@ -2756,7 +2761,7 @@ function fmtDate(v) {
               labels: list.map(s => `RT ${s.rt}`),
               datasets: [
                 { label: 'Terkumpul', data: list.map(s => s.terkumpul), backgroundColor: '#059669', borderRadius: 6 },
-                { label: 'Sisa', data: list.map(s => Math.max(0, s.total - s.terkumpul)), backgroundColor: '#f43f5e', borderRadius: 6 }
+                { label: 'Sisa', data: list.map(s => s.sisa), backgroundColor: '#f43f5e', borderRadius: 6 }
               ]
             },
             options: {
@@ -2924,36 +2929,51 @@ function fmtDate(v) {
       function renderBeranda() {
         const rows = getAccessibleRows();
         const masterMap = getMasterMap();
-        let total = 0, terkumpul = 0, belumLunasCnt = 0, belumSetorAmt = 0, belumSetorCnt = 0;
+        let total = 0, terkumpul = 0, sisaTotal = 0, paidCappedTotal = 0;
+        let belumLunasCnt = 0, zeroTagUnpaidCnt = 0, belumSetorAmt = 0, belumSetorCnt = 0;
         const rtStats = {};
 
         rows.forEach(r => {
           const tag = bersihkanAngka(r.tagihan);
           const st = String(r.status || 'BELUM LUNAS').toUpperCase().trim();
           const dib = getEffectiveDibayar(r);
+          const rowSisa = Math.max(0, tag - dib);
+          const rowPaidCapped = tag > 0 ? Math.min(tag, dib) : dib;
           total += tag;
           terkumpul += dib;
-          if (st !== 'LUNAS') belumLunasCnt++;
+          sisaTotal += rowSisa;
+          paidCappedTotal += rowPaidCapped;
+          if (st !== 'LUNAS') {
+            belumLunasCnt++;
+            if (tag === 0) zeroTagUnpaidCnt++;
+          }
           if (dib > 0 && !String(r.setorBank || '').trim()) {
             belumSetorAmt += dib;
             belumSetorCnt++;
           }
           const m = masterMap[String(r.nop).trim()];
           const rt = m && m.rt ? String(m.rt).trim() : '-';
-          if (!rtStats[rt]) rtStats[rt] = { rt, total: 0, paid: 0, sppt: 0, paidSppt: 0 };
+          if (!rtStats[rt]) rtStats[rt] = { rt, total: 0, paid: 0, sisa: 0, paidCapped: 0, sppt: 0, paidSppt: 0, zeroUnpaid: 0 };
           rtStats[rt].total += tag;
           rtStats[rt].paid += dib;
+          rtStats[rt].sisa += rowSisa;
+          rtStats[rt].paidCapped += rowPaidCapped;
           rtStats[rt].sppt++;
           if (st === 'LUNAS') rtStats[rt].paidSppt++;
+          else if (tag === 0) rtStats[rt].zeroUnpaid++;
         });
 
-        const sisa = Math.max(0, total - terkumpul);
-        const pct = total > 0 ? Math.min(100, Math.round((terkumpul / total) * 100)) : 0;
+        const sisa = sisaTotal;
+        const pct = total > 0 ? Math.min(100, Math.round((paidCappedTotal / total) * 100)) : 0;
 
         document.getElementById('hero-terkumpul').textContent = fmtHero(terkumpul);
-        document.getElementById('hero-subtitle').textContent = `${state.db.currentYear} • ${pct}% terbayar dari ${rows.length} SPPT`;
+        document.getElementById('hero-subtitle').textContent = zeroTagUnpaidCnt > 0
+          ? `${state.db.currentYear} • ${pct}% nominal (${zeroTagUnpaidCnt} SPPT nominal Rp 0)`
+          : `${state.db.currentYear} • ${pct}% terbayar dari ${rows.length} SPPT`;
         document.getElementById('hero-sisa').textContent = fmtHero(sisa);
-        document.getElementById('hero-sisa-count').textContent = `${belumLunasCnt} SPPT belum lunas`;
+        document.getElementById('hero-sisa-count').textContent = (sisa === 0 && zeroTagUnpaidCnt > 0)
+          ? `${belumLunasCnt} SPPT belum lunas (cek Rp 0)`
+          : `${belumLunasCnt} SPPT belum lunas`;
         document.getElementById('hero-belum-setor').textContent = fmtHero(belumSetorAmt);
         document.getElementById('hero-belum-setor-count').textContent = `${belumSetorCnt} SPPT di tangan`;
 
@@ -2982,9 +3002,11 @@ function fmtDate(v) {
             let totalJasaDist = 0, totalJasaByr = 0;
 
             rtWrap.innerHTML = list.map(item => {
-              const p = item.total > 0 ? Math.min(100, Math.round((item.paid / item.total) * 100)) : 0;
+              const p = item.total > 0 ? Math.min(100, Math.round((item.paidCapped / item.total) * 100)) : 0;
               const pSppt = item.sppt > 0 ? Math.min(100, Math.round((item.paidSppt / item.sppt) * 100)) : 0;
-              const sisaRt = Math.max(0, item.total - item.paid);
+              const sisaRt = item.sisa;
+              const rtAllPaid = item.paidSppt >= item.sppt && sisaRt === 0;
+              const sisaLabel = sisaRt > 0 ? fmtHero(sisaRt) : (rtAllPaid ? 'LUNAS' : `${item.sppt - item.paidSppt} SPPT (Rp 0)`);
               const jDist = item.sppt * tarifDist;
               const jByr = item.paidSppt * tarifByr;
               totalJasaDist += jDist;
@@ -3004,7 +3026,7 @@ function fmtDate(v) {
                   </div>
                   <div class="mt-2 space-y-0.5 text-[10px] tabular-nums">
                     <div class="flex justify-between gap-1"><span class="text-slate-500">Terbayar</span><strong class="text-emerald-700">${fmtHero(item.paid)}</strong></div>
-                    <div class="flex justify-between gap-1"><span class="text-slate-500">Sisa</span><strong class="${sisaRt > 0 ? 'text-rose-600' : 'text-emerald-600'}">${sisaRt > 0 ? fmtHero(sisaRt) : 'LUNAS'}</strong></div>
+                    <div class="flex justify-between gap-1"><span class="text-slate-500">Sisa</span><strong class="${rtAllPaid ? 'text-emerald-600' : 'text-rose-600'}">${sisaLabel}</strong></div>
                     ${showJasa ? `<div class="flex justify-between gap-1 pt-0.5 border-t border-slate-100"><span class="text-slate-500">Jasa</span><strong class="text-slate-800">${fmtHero(jDist + jByr)}</strong></div>` : ''}
                   </div>
                 </button>`;
@@ -3272,10 +3294,11 @@ function fmtDate(v) {
         return null;
       }
       function cariKolomUang(headers, wpIdx) {
-        const kw = ['TOTAL', 'POKOK', 'JUMLAH', 'TAGIHAN', 'KETETAPAN', 'PBB'];
+        const kw = ['TAGIHAN', 'POKOK', 'KETETAPAN', 'TOTAL', 'JUMLAH', 'PBB'];
         for (let k = 0; k < kw.length; k++) {
           for (let c = 0; c < headers.length; c++) {
-            if (headers[c].indexOf(kw[k]) !== -1 && headers[c].indexOf('STATUS') === -1 && headers[c] !== 'BAYAR') return c;
+            const col = headers[c];
+            if (col.indexOf(kw[k]) !== -1 && col.indexOf('STATUS') === -1 && col !== 'BAYAR' && col.indexOf('WA') === -1 && col.indexOf('WHATSAPP') === -1) return c;
           }
         }
         return wpIdx !== -1 && headers.length >= 3 ? wpIdx + 1 : -1;
