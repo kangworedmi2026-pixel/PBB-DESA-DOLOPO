@@ -2054,8 +2054,35 @@ function fmtDate(v) {
       }
 
       function applyPulledData(data) {
+        const prevYearly = state.db.yearlyData || {};
         if (Array.isArray(data.masterData)) state.db.masterData = data.masterData;
+        const masterMap = getMasterMap();
+        let badTagCount = 0;
         if (data.yearlyData && Object.keys(data.yearlyData).length > 0) {
+          Object.keys(data.yearlyData).forEach(yr => {
+            const oldRows = prevYearly[yr] || [];
+            const oldTagMap = {};
+            oldRows.forEach(o => {
+              const t = bersihkanAngka(o.tagihan);
+              if (t > 100) oldTagMap[String(o.nop).trim()] = t;
+            });
+            data.yearlyData[yr] = (data.yearlyData[yr] || []).map(r => {
+              const nop = String(r.nop || '').trim();
+              const t = bersihkanAngka(r.tagihan);
+              const d = bersihkanAngka(r.dibayar);
+              // Deteksi bug Kode.gs lama yang membaca kolom JUMLAH WA (0, 1, 2...) alih-alih TAGIHAN
+              if (t < 100) {
+                const m = masterMap[nop];
+                const fallback = oldTagMap[nop] || (m && bersihkanAngka(m.total) >= 100 ? bersihkanAngka(m.total) : 0);
+                if (fallback >= 100) {
+                  badTagCount++;
+                  return { ...r, tagihan: fallback };
+                }
+                if (d >= 100) badTagCount++;
+              }
+              return r;
+            });
+          });
           state.db.yearlyData = data.yearlyData;
           if (!state.db.yearlyData[state.db.currentYear]) {
             state.db.currentYear = Object.keys(state.db.yearlyData).sort().reverse()[0];
@@ -2064,7 +2091,11 @@ function fmtDate(v) {
         state.db.settings.lastSyncedAt = new Date().toISOString();
         state.syncState = 'ok';
         saveDatabase(false);
-        showToast('Data berhasil ditarik dari Google Sheets!');
+        if (badTagCount > 0) {
+          showToast('Data ditarik, tetapi kolom TAGIHAN di Apps Script perlu diperbarui (salin Kode.gs terbaru).', 'warning');
+        } else {
+          showToast('Data berhasil ditarik dari Google Sheets!');
+        }
         renderAll();
       }
 
@@ -2967,9 +2998,11 @@ function fmtDate(v) {
         const pct = total > 0 ? Math.min(100, Math.round((paidCappedTotal / total) * 100)) : 0;
 
         document.getElementById('hero-terkumpul').textContent = fmtHero(terkumpul);
-        document.getElementById('hero-subtitle').textContent = zeroTagUnpaidCnt > 0
-          ? `${state.db.currentYear} • ${pct}% nominal (${zeroTagUnpaidCnt} SPPT nominal Rp 0)`
-          : `${state.db.currentYear} • ${pct}% terbayar dari ${rows.length} SPPT`;
+        document.getElementById('hero-subtitle').textContent = (total === 0 && terkumpul > 0)
+          ? `${state.db.currentYear} • Kolom TAGIHAN kosong (update Kode.gs / import Excel)`
+          : (zeroTagUnpaidCnt > 0
+            ? `${state.db.currentYear} • ${pct}% nominal (${zeroTagUnpaidCnt} SPPT nominal Rp 0)`
+            : `${state.db.currentYear} • ${pct}% terbayar dari ${rows.length} SPPT`);
         document.getElementById('hero-sisa').textContent = fmtHero(sisa);
         document.getElementById('hero-sisa-count').textContent = (sisa === 0 && zeroTagUnpaidCnt > 0)
           ? `${belumLunasCnt} SPPT belum lunas (cek Rp 0)`
@@ -4340,9 +4373,11 @@ function fmtDate(v) {
                   if (old) {
                     const oldHasPayment = old.status === 'LUNAS' || (old.tanggal && old.tanggal !== '-');
                     if (oldHasPayment) {
+                      const oldTag = bersihkanAngka(old.tagihan);
                       map[nr.nop] = {
                         ...old,
                         wp: nr.wp || old.wp,
+                        tagihan: (oldTag < 100 && nr.tagihan >= 100) ? nr.tagihan : old.tagihan,
                         jumlahWa: Math.max(old.jumlahWa || 0, nr.jumlahWa || 0)
                       };
                     } else {
