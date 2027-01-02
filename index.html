@@ -1842,8 +1842,14 @@ function fmtDate(v) {
         return Number(str.replace(/[^0-9]/g, '')) || 0;
       }
 
-      function getEffectiveDibayar(r) {
+      function getEffectiveTagihan(r) {
         const tag = bersihkanAngka(r.tagihan);
+        const dib = bersihkanAngka(r.dibayar);
+        return (tag === 0 && dib > 0) ? dib : tag;
+      }
+
+      function getEffectiveDibayar(r) {
+        const tag = getEffectiveTagihan(r);
         const st = String(r.status || 'BELUM LUNAS').toUpperCase().trim();
         let dib = bersihkanAngka(r.dibayar);
         if (st === 'LUNAS' && dib === 0 && tag > 0) dib = tag;
@@ -2070,7 +2076,12 @@ function fmtDate(v) {
               const nop = String(r.nop || '').trim();
               const t = bersihkanAngka(r.tagihan);
               const d = bersihkanAngka(r.dibayar);
-              // Deteksi bug Kode.gs lama yang membaca kolom JUMLAH WA (0, 1, 2...) alih-alih TAGIHAN
+              // Jika di Google Sheets kolom TAGIHAN bernilai 0 pada baris LUNAS namun DIBAYAR terisi (mis. HARINI/SLAMET), otomatis pakai DIBAYAR sebagai TAGIHAN
+              if (t === 0 && d > 0) {
+                const m = masterMap[nop];
+                const fallback = oldTagMap[nop] || (m && bersihkanAngka(m.total) >= 100 ? bersihkanAngka(m.total) : d);
+                return { ...r, tagihan: fallback };
+              }
               if (t < 100) {
                 const m = masterMap[nop];
                 const fallback = oldTagMap[nop] || (m && bersihkanAngka(m.total) >= 100 ? bersihkanAngka(m.total) : 0);
@@ -2078,7 +2089,6 @@ function fmtDate(v) {
                   badTagCount++;
                   return { ...r, tagihan: fallback };
                 }
-                if (d >= 100) badTagCount++;
               }
               return r;
             });
@@ -2327,7 +2337,7 @@ function fmtDate(v) {
         let total = 0, terkumpul = 0, belumSetor = 0, sudahSetor = 0, siapSetorCount = 0, overdueCount = 0, totalDenda = 0;
 
         rows.forEach(r => {
-          const tag = bersihkanAngka(r.tagihan);
+          const tag = getEffectiveTagihan(r);
           const st = String(r.status || 'BELUM LUNAS').toUpperCase().trim();
           let dib = bersihkanAngka(r.dibayar);
           if (st === 'LUNAS' && dib === 0 && tag > 0) dib = tag;
@@ -2965,7 +2975,7 @@ function fmtDate(v) {
         const rtStats = {};
 
         rows.forEach(r => {
-          const tag = bersihkanAngka(r.tagihan);
+          const tag = getEffectiveTagihan(r);
           const st = String(r.status || 'BELUM LUNAS').toUpperCase().trim();
           const dib = getEffectiveDibayar(r);
           const rowSisa = Math.max(0, tag - dib);
